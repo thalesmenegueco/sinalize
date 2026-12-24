@@ -73,7 +73,7 @@ Outros scripts:
 | :--- | :--- |
 | `npm run lint` | Roda o ESLint em todo o projeto. |
 | `npm run build` | Checa os tipos (`tsc -b`), compila o React e pré-renderiza as páginas públicas em HTML em `dist/`. |
-| `npm run check:ssg` | Após o build, verifica os HTMLs, seus assets e as regras de roteamento das aulas. |
+| `npm run check:ssg` | Após o build, verifica os HTMLs, seus assets, rotas, metadados SEO e sincronização do head no cliente. |
 | `npm run preview` | Serve o build de produção localmente. |
 
 ## Estrutura do projeto
@@ -92,6 +92,7 @@ src/
 ├── hooks/            # leitura e filtragem dos JSONs de conteúdo
 ├── types/            # interfaces TypeScript dos dados
 ├── routes/           # endereços públicos, compatibilidade e identidade da página estática
+├── seo/              # metadados por URL e sincronização do head
 ├── entry-server.tsx  # geração do HTML com StaticRouter para as rotas públicas
 └── assets/           # conteúdo (JSONs) e imagens
 ```
@@ -102,7 +103,7 @@ O "CMS" do site são arquivos JSON em `src/assets/` e arquivos Markdown em `src/
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
-| `src/assets/modules.json` | Módulos e aulas: título, descrição, vídeo de introdução e lista de aulas (`videoId` + `flashcardId`s). |
+| `src/assets/modules.json` | Módulos e aulas: título, descrição, vídeo de introdução e lista de aulas (`videoId`, `videoName`, `description` específica da aula e `flashcardId`s). |
 | `src/assets/flashcards.json` | Cartões de estudo: texto em português, arquivo de vídeo em Libras e tags. |
 | `src/assets/curated_videos.json` | Vídeos da seção Pura Libras: título, URL, thumbnail, duração e tags. |
 | `src/assets/videos_map.json` | Mapa palavra → ID do vídeo do dicionário (5.400+ palavras). |
@@ -118,6 +119,8 @@ Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos]
 O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O build padrão (`npm run build`) gera HTML estático para a home, cursos, dicionário, lista de artigos, artigos individuais, Pura Libras e aulas cadastradas. No navegador, o React hidrata esse HTML e continua oferecendo navegação e interatividade.
 
 O arquivo `vercel.json` usa `cleanUrls`, preserva os redirecionamentos das rotas antigas e reescreve as URLs de aulas com os parâmetros `modulo` e `video` para o respectivo arquivo estático interno. Os links legados que precisam de redirecionamento no cliente usam um shell vazio específico (`_spa.html`), não mais a home. A geração também inclui `404.html` para endereços inexistentes.
+
+Cada página pública inclui título, descrição, canonical e tags Open Graph/Twitter Cards já no HTML gerado; os metadados são atualizados também durante a navegação cliente. Os artigos e aulas obtêm os textos de seus respectivos catálogos, e as prévias de compartilhamento usam a imagem `public/social-preview.png`. A página 404 recebe `noindex`; o fallback legado não declara uma canônica até chegar ao destino do redirecionamento.
 
 Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, a estrutura dos arquivos gerados e o checklist de conferência de um deploy.
 

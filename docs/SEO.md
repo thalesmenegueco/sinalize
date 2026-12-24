@@ -17,7 +17,7 @@ publicado ainda precisam ser obtidas no Search Console.
 | Etapa | Escopo | Estado |
 | --- | --- | --- |
 | SEO-02 | Pré-renderização das páginas públicas, preservação das URLs e fallback de navegação | Implementada localmente; validação em navegador e deploy pendente |
-| SEO-01 | Títulos e descrições por página, canonicals, Open Graph e metadados | Pendente; idioma HTML corrigido durante SEO-02 |
+| SEO-01 | Títulos e descrições por página, canonicals, Open Graph e metadados | Implementada localmente; testes automatizados concluídos, validação em navegador e deploy pendente |
 | SEO-03 | Sitemap XML automático e robots.txt | Pendente |
 | SEO-04 | Configurar Search Console e acompanhar indexação e consultas | Pendente; requer acesso ao domínio |
 | SEO-05 | Revisão editorial, autoria, fontes, links internos e agrupamentos temáticos | Pendente |
@@ -69,6 +69,49 @@ da página estática corresponde ao endereço atual; no dev e nos fallbacks, cha
 seleção de tema, flashcards e outros estados interativos. A busca interna do
 dicionário não gera uma página por palavra nesta fase.
 
+## Metadados por página (SEO-01)
+
+`src/seo/metadata.ts` centraliza os metadados e a lista de páginas públicas
+pré-renderizadas, que também servirá de base para o sitemap (SEO-03).
+As cinco seções principais têm título e descrição próprios. Os artigos herdam
+`title` e `description` de `src/articles/catalog.ts`, e cada aula utiliza
+`videoName` e `description` de `src/assets/modules.json`. Ao cadastrar uma aula
+ou artigo, escrever uma descrição curta e específica, fiel ao conteúdo, sem
+promessas de fluência nem repetição artificial de palavras-chave. O build falha
+se títulos ou descrições estiverem vazios ou duplicados.
+
+O HTML de cada página inclui, no `head`, antes da execução do JavaScript:
+
+- Título descritivo, seguido da marca `| Sinalize!`, e meta description.
+- URL canônica absoluta em `https://sinalize.org`, sempre com o endereço
+  público em português. Parâmetros de campanha e fragmentos ficam de fora;
+  os IDs das aulas são mantidos na ordem `modulo`, `video`. Exemplo:
+  `https://sinalize.org/aulas?modulo=1&video=101` (nunca o caminho `/_ssg/`).
+- Open Graph: título, descrição, URL, nome do site, tipo (`article` nos artigos,
+  `website` nas demais páginas), idioma `pt_BR` e imagem com texto alternativo.
+- Twitter/X Cards: título, descrição e imagem de compartilhamento.
+
+Foi criada uma imagem institucional única para compartilhamento, de 1200 × 630 px,
+em `public/social-preview.png`. Ela usa a paleta clara do site e é copiada para
+o build pelo Vite. Títulos e descrições dos cards de compartilhamento variam por
+página; a imagem permanece a mesma nesta fase.
+
+`src/entry-server.tsx` gera o head estático com os mesmos descritores que
+`SeoMetadata` utiliza no navegador. `syncSeoHead` atualiza somente as tags
+marcadas com `data-seo` ao navegar pelo React ou pelo histórico, preservando
+o script de tema, os recursos do build e os demais elementos do head. Não
+definir metadados em componentes individuais nem adicionar um segundo canonical.
+O HTML de erro 404 recebe `noindex` e não declara canonical para a home. URLs
+sem conteúdo cadastrado também recebem `noindex` durante a navegação cliente.
+Já o shell legado `_spa.html` contém somente o título genérico, sem canonical
+nem `noindex` antecipado: buscadores precisam poder executar o redirecionamento
+em JavaScript para descobrir o destino de links antigos válidos. Converter esses
+redirecionamentos para HTTP quando possível é uma melhoria de roteamento futura.
+
+Os metadados ajudam a identificar o conteúdo e apresentar links compartilhados,
+mas os buscadores podem escolher títulos e trechos diferentes. Dados estruturados
+de vídeos, robots.txt e sitemap não fazem parte desta etapa.
+
 ### Regras para componentes novos
 
 - O primeiro render deve ser executável em Node.js: acessar `window`, `document`,
@@ -85,7 +128,9 @@ dicionário não gera uma página por palavra nesta fase.
 
 1. Executar `npm run lint`, `npm run build` e `npm run check:ssg`.
 2. O último comando verifica páginas geradas, conteúdos esperados, referências
-   de vídeo, assets do build, reescritas das aulas e fallbacks legados.
+   de vídeo, assets do build, reescritas das aulas, fallbacks legados, metadados
+   únicos por URL, canônicas, imagem social, noindex e paridade entre os metadados
+   estáticos e do cliente. Também testa a sincronização do head com um DOM mínimo.
 3. Executar `npm run preview` em um ambiente que possa abrir a porta HTTP.
    Conferir a home, páginas de seção, artigos e aulas, inclusive recarregando
    links profundos, e comparar com `npm run dev`. O preview inclui um middleware
@@ -94,10 +139,14 @@ dicionário não gera uma página por palavra nesta fase.
    a listagem de cursos e os vídeos principais das aulas já estão presentes.
 5. Reativar JavaScript e conferir se não há erros de hidratação no console e se
    tema salvo/automático, flashcards, filtros, modais e dicionário funcionam.
+   Navegar entre home, artigo e aula sem recarregar; conferir o título da aba,
+   descrição e canonical na inspeção do head e voltar/avançar no histórico.
 6. Em um deploy de preview da Vercel, verificar com uma requisição HTTP ao
    endereço original se cada aula retorna seu HTML próprio, incluindo
    parâmetros em ordem diferente e links antigos; conferir também códigos 308/404.
-7. Após deploy em produção e configuração do Search Console, inspecionar URLs
+7. Conferir em produção se `/social-preview.png` é acessível e testar o
+   compartilhamento da home, de um artigo e de uma aula.
+8. Após deploy em produção e configuração do Search Console, inspecionar URLs
    e o relatório de indexação. A pré-renderização facilita o rastreamento,
    mas não garante indexação, posições ou crescimento de tráfego.
 
@@ -105,5 +154,7 @@ Referências técnicas:
 
 - [Vite: SSR e pré-renderização](https://vite.dev/guide/ssr)
 - [Google: princípios de SEO em JavaScript](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics?hl=pt-br)
+- [Google: meta tags para pesquisa](https://developers.google.com/search/docs/crawling-indexing/special-tags?hl=pt-br)
+- [Open Graph Protocol](https://ogp.me/)
 - [Vercel: rewrites](https://vercel.com/docs/routing/rewrites)
 - [Vercel: páginas 404](https://vercel.com/docs/routing/custom-404-pages)

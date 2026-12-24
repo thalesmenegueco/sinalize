@@ -8,6 +8,7 @@ export interface ClassModule {
   classes: {
     videoId: number;
     videoName: string;
+    description: string;
     flashcardId: number[];
   }[];
 }

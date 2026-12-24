@@ -3,6 +3,7 @@ import ThemeProvider from './shared/theme/ThemeProvider';
 import { Routes, Route, Link } from 'react-router-dom';
 import { paths, legacyPaths } from './routes/paths';
 import { LegacyArticleRedirect, LegacyPageRedirect, LessonRoute } from './routes/LegacyRedirects';
+import SeoMetadata from './seo/SeoMetadata';
 
 // Importando as páginas
 import HomePage from './pages/home-page.tsx'
@@ -16,6 +17,7 @@ import PuraLibrasPage from './pages/puralibras-page.tsx';
 function App() {
   return (
     <ThemeProvider>
+      <SeoMetadata />
       <main>
         <Routes>
           <Route path={paths.home} element={<HomePage />} />

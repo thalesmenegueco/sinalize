@@ -8,6 +8,7 @@ const dist = resolve('dist');
 // as dependências React normalmente a partir de node_modules.
 const serverDir = await mkdtemp(resolve('node_modules/.sinalize-ssg-'));
 const rootMarker = '<div id="root"></div>';
+const headMarker = '<title data-seo="title">Sinalize!</title>';
 const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 try {
@@ -21,28 +22,39 @@ try {
         },
     });
 
-    const { pages, render } = await import(pathToFileURL(join(serverDir, 'entry-server.js')).href);
+    const { pages, render, renderHead } = await import(pathToFileURL(join(serverDir, 'entry-server.js')).href);
     const template = await readFile(join(dist, 'index.html'), 'utf8');
     if (!template.includes(rootMarker)) {
         throw new Error('O HTML do Vite não contém o marcador de pré-renderização.');
     }
+    if (!template.includes(headMarker)) {
+        throw new Error('O HTML do Vite não contém o marcador de metadados SEO.');
+    }
+    const templateWithHead = url => template.replace(headMarker, () => renderHead(url));
 
     // As rotas legadas e aulas sem correspondência ainda precisam do
     // roteador cliente; o fallback não contém o HTML da página inicial.
-    await writeFile(join(dist, '_spa.html'), template);
+    await writeFile(join(dist, '_spa.html'), templateWithHead(null));
 
     const urls = new Set();
     const files = new Set();
 
-    for (const { url, file } of pages) {
+    const titles = new Set();
+    const descriptions = new Set();
+    for (const { url, file, title, description } of pages) {
         if (urls.has(url) || files.has(file)) throw new Error(`Rota SSG duplicada: ${url}`);
+        if (!title?.trim() || !description?.trim() || titles.has(title) || descriptions.has(description)) {
+            throw new Error(`Título ou descrição SEO ausente ou duplicado: ${url}`);
+        }
         urls.add(url);
         files.add(file);
+        titles.add(title);
+        descriptions.add(description);
         const content = render(url);
         if (!content.includes('<h1') || content.includes('Artigo não encontrado')) {
             throw new Error(`Conteúdo SSG ausente ou inválido: ${url}`);
         }
-        const html = template.replace(rootMarker, () =>
+        const html = templateWithHead(url).replace(rootMarker, () =>
             `<div id="root" data-prerendered-path="${escapeAttribute(url)}">${content}</div>`
         );
         const output = join(dist, file);
@@ -52,8 +64,7 @@ try {
     }
     // A Vercel usa 404.html para responder com status 404 quando uma rota
     // estática não existe, sem transformar a página inicial em fallback.
-    const notFound = template
-        .replace('</head>', '  <meta name="robots" content="noindex" />\n</head>')
+    const notFound = templateWithHead('/404')
         .replace(rootMarker, () => `<div id="root" data-prerendered-path="/404">${render('/404')}</div>`);
     await writeFile(join(dist, '404.html'), notFound);
     console.log(`[SSG] ${pages.length} páginas públicas geradas + página 404.`);

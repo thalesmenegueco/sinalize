@@ -9,6 +9,7 @@
             {
                 "videoId": 101,
                 "videoName": "Cumprimente",
+                "description": "Aprenda cumprimentos e como perguntar se alguém está bem em Libras. Pratique com uma videoaula e cartões de estudo do módulo Primeiros Sinais.",
                 "flashcardId": [
                     1001,
                     1002
@@ -17,6 +18,7 @@
             {
                 "videoId": 102,
                 "videoName": "Se apresente",
+                "description": "Aprenda a dizer seu nome e perguntar o nome de outra pessoa em Libras. Assista à videoaula e pratique com flashcards do módulo Primeiros Sinais.",
                 "flashcardId": [
                     1003,
                     1004,
@@ -26,6 +28,7 @@
             {
                 "videoId": 103,
                 "videoName": "Pergunte + expressão facial",
+                "description": "Pratique perguntas em Libras e observe o papel das expressões faciais na comunicação. Estude com videoaula e flashcards do módulo Primeiros Sinais.",
                 "flashcardId": [
                     1006,
                     1007,
@@ -35,6 +38,7 @@
             {
                 "videoId": 104,
                 "videoName": "BÔNUS: DESAFIO de conversação",
+                "description": "Revise os primeiros sinais de Libras e combine cumprimentos, apresentações e perguntas em um desafio de conversação com vídeo e flashcards.",
                 "flashcardId": [
                     1001,
                     1002,
@@ -58,6 +62,7 @@
             {
                 "videoId": 105,
                 "videoName": "Idade e Números",
+                "description": "Aprenda a perguntar e informar a idade em Libras e pratique números com videoaula e cartões de estudo do módulo Conversa cotidiana.",
                 "flashcardId": [
                     1009,
                     1012,
@@ -69,6 +74,7 @@
             {
                 "videoId": 106,
                 "videoName": "Casa e Família",
+                "description": "Aprenda a falar sobre casa e família em Libras. Estude exemplos em vídeo e pratique com os flashcards do módulo Conversa cotidiana.",
                 "flashcardId": [
                     1014,
                     1015
@@ -77,6 +83,7 @@
             {
                 "videoId": 107,
                 "videoName": "Trabalhar e Estudar",
+                "description": "Aprenda sinais e frases relacionados a trabalho e estudos em Libras. Pratique a comunicação cotidiana com videoaula e cartões de estudo.",
                 "flashcardId": [1016, 1017, 1018]
             }
             

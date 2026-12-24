@@ -16,7 +16,7 @@ export const articles: Article[] = [
         filename: 'Por onde começar a aprender Libras',
         legacyNames: ['Por onde começar a aprender Libras'],
         title: 'Por onde começar a aprender Libras?',
-        description: 'Um guia prático para dar os primeiros passos e iniciar uma conversa em Libras.',
+        description: 'Descubra por onde começar a aprender Libras: pratique cumprimentos, apresentações, compreensão visual e sua primeira conversa com atividades guiadas.',
         icon: '🧭',
     },
     {
@@ -24,7 +24,7 @@ export const articles: Article[] = [
         filename: 'Estratégias para Aprender Libras',
         legacyNames: ['Estratégias para Aprender Libras'],
         title: 'Estratégias para Aprender Libras',
-        description: 'Clique para ler o artigo completo',
+        description: 'Conheça estratégias para estudar Libras, como prática comunicativa, contato com sinalizantes, exercícios de compreensão visual e gravação em vídeo.',
         icon: '📚',
     },
 ];
