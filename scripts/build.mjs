@@ -10,6 +10,7 @@ const serverDir = await mkdtemp(resolve('node_modules/.sinalize-ssg-'));
 const rootMarker = '<div id="root"></div>';
 const headMarker = '<title data-seo="title">Sinalize!</title>';
 const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const escapeXml = value => escapeAttribute(value).replaceAll('>', '&gt;').replaceAll("'", '&apos;');
 
 try {
     await build({ build: { outDir: dist } });
@@ -22,7 +23,7 @@ try {
         },
     });
 
-    const { pages, render, renderHead } = await import(pathToFileURL(join(serverDir, 'entry-server.js')).href);
+    const { pages, render, renderHead, siteOrigin } = await import(pathToFileURL(join(serverDir, 'entry-server.js')).href);
     const template = await readFile(join(dist, 'index.html'), 'utf8');
     if (!template.includes(rootMarker)) {
         throw new Error('O HTML do Vite não contém o marcador de pré-renderização.');
@@ -68,6 +69,25 @@ try {
         .replace(rootMarker, () => `<div id="root" data-prerendered-path="/404">${render('/404')}</div>`);
     await writeFile(join(dist, '404.html'), notFound);
     console.log(`[SSG] ${pages.length} páginas públicas geradas + página 404.`);
+
+    // Inclui somente as URLs públicas que passaram pela geração estática.
+    // As aulas mantêm a query canônica, com & escapado para XML.
+    const sitemap = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...[...urls].map(url => `  <url><loc>${escapeXml(new URL(url, siteOrigin).href)}</loc></url>`),
+        '</urlset>',
+        '',
+    ].join('\n');
+    await writeFile(join(dist, 'sitemap.xml'), sitemap);
+    // Não impedir o rastreamento de redirects legados nem dos assets do site.
+    await writeFile(join(dist, 'robots.txt'), [
+        'User-agent: *',
+        'Allow: /',
+        `Sitemap: ${new URL('/sitemap.xml', siteOrigin).href}`,
+        '',
+    ].join('\n'));
+    console.log(`[SEO] sitemap.xml gerado com ${urls.size} URLs canônicas + robots.txt.`);
 } finally {
     await rm(serverDir, { recursive: true, force: true });
 }

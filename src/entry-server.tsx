@@ -6,6 +6,7 @@ import { fallbackMetadata, getPageMetadata, getSeoTags, publicPages, siteOrigin 
 
 // A mesma lista utilizada pela navegação cliente fornece as páginas do build.
 export const pages = publicPages;
+export { siteOrigin };
 
 export function renderHead(url: string | null) {
     const location = url === null ? null : new URL(url, siteOrigin);

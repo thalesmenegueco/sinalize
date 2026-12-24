@@ -72,8 +72,8 @@ Outros scripts:
 | Comando | O que faz |
 | :--- | :--- |
 | `npm run lint` | Roda o ESLint em todo o projeto. |
-| `npm run build` | Checa os tipos (`tsc -b`), compila o React e pré-renderiza as páginas públicas em HTML em `dist/`. |
-| `npm run check:ssg` | Após o build, verifica os HTMLs, seus assets, rotas, metadados SEO e sincronização do head no cliente. |
+| `npm run build` | Checa os tipos (`tsc -b`), compila o React, pré-renderiza as páginas públicas em HTML em `dist/` e gera o sitemap e o robots.txt. |
+| `npm run check:ssg` | Após o build, verifica os HTMLs, seus assets, rotas, metadados SEO, sincronização do head no cliente, sitemap e robots.txt. |
 | `npm run preview` | Serve o build de produção localmente. |
 
 ## Estrutura do projeto
@@ -121,6 +121,8 @@ O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org).
 O arquivo `vercel.json` usa `cleanUrls`, preserva os redirecionamentos das rotas antigas e reescreve as URLs de aulas com os parâmetros `modulo` e `video` para o respectivo arquivo estático interno. Os links legados que precisam de redirecionamento no cliente usam um shell vazio específico (`_spa.html`), não mais a home. A geração também inclui `404.html` para endereços inexistentes.
 
 Cada página pública inclui título, descrição, canonical e tags Open Graph/Twitter Cards já no HTML gerado; os metadados são atualizados também durante a navegação cliente. Os artigos e aulas obtêm os textos de seus respectivos catálogos, e as prévias de compartilhamento usam a imagem `public/social-preview.png`. A página 404 recebe `noindex`; o fallback legado não declara uma canônica até chegar ao destino do redirecionamento.
+
+O build também gera `dist/sitemap.xml`, com todas as URLs canônicas das páginas públicas pré-renderizadas (incluindo artigos e aulas cadastradas), e `dist/robots.txt`, que permite o rastreamento e anuncia o sitemap. Os dois são publicados na raiz do domínio; suas listas não precisam de manutenção manual ao adicionar novos conteúdos.
 
 Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, a estrutura dos arquivos gerados e o checklist de conferência de um deploy.
 

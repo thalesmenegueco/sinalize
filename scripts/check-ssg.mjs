@@ -8,8 +8,8 @@ const read = file => readFileSync(join(dist, file), 'utf8');
 const pageHeads = new Map();
 const titleSet = new Set();
 const descriptionSet = new Set();
-const unescapeHtml = value => value.replace(/&(amp|quot|lt|gt|#x27);/g, (_, entity) => ({
-    amp: '&', quot: '"', lt: '<', gt: '>', '#x27': "'",
+const unescapeHtml = value => value.replace(/&(amp|quot|lt|gt|apos|#x27);/g, (_, entity) => ({
+    amp: '&', quot: '"', lt: '<', gt: '>', apos: "'", '#x27': "'",
 })[entity]);
 const parseHead = html => {
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
@@ -107,6 +107,25 @@ const socialPreview = readFileSync(join(dist, 'social-preview.png'));
 assert.equal(socialPreview.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
 assert.equal(socialPreview.readUInt32BE(16), 1200);
 assert.equal(socialPreview.readUInt32BE(20), 630);
+
+// O sitemap deve conter exatamente as canônicas dos HTMLs públicos, sem
+// fallbacks, aliases legados, arquivos internos ou duplicatas.
+const sitemap = read('sitemap.xml');
+const sitemapBody = sitemap.match(/^<\?xml version="1.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">([\s\S]*?)<\/urlset>\s*$/)?.[1];
+assert.ok(sitemapBody, 'Sitemap XML inválido ou ausente');
+const entryPattern = /<url>\s*<loc>([^<]+)<\/loc>\s*<\/url>/g;
+const locations = [...sitemapBody.matchAll(entryPattern)].map(([, location]) => {
+    assert.ok(!location.replace(/&(amp|quot|lt|gt|apos);/g, '').includes('&'), `Entidade XML inválida: ${location}`);
+    return unescapeHtml(location);
+});
+assert.equal(sitemapBody.replace(entryPattern, '').trim(), '', 'Entrada de sitemap inválida');
+const canonicalUrls = [...pageHeads.values()].map(tags => tags.get('canonical').attributes.href);
+assert.deepEqual(locations.sort(), canonicalUrls.sort(), 'Sitemap deve listar cada URL canônica exatamente uma vez');
+assert.deepEqual(read('robots.txt').trim().split(/\r?\n/), [
+    'User-agent: *',
+    'Allow: /',
+    'Sitemap: https://sinalize.org/sitemap.xml',
+], 'robots.txt deve permitir rastreamento e anunciar o sitemap de produção');
 
 // Importa o mesmo resolvedor do cliente através do Vite, sem abrir uma porta.
 const seoServer = await createServer({
@@ -215,6 +234,8 @@ assert.equal(mapRequest('/aulas?modulo=1&video=999999'), '/_spa.html');
 assert.deepEqual(mapRequest('/_ssg/aulas/1/101'), { status: 308, location: '/aulas?modulo=1&video=101' });
 assert.deepEqual(mapRequest('/artigos/?utm_source=teste'), { status: 308, location: '/artigos?utm_source=teste' });
 assert.equal(mapRequest('/artigos/inexistente'), '/artigos/inexistente');
+assert.equal(mapRequest('/sitemap.xml'), '/sitemap.xml');
+assert.equal(mapRequest('/robots.txt'), '/robots.txt');
 assert.ok(!deployment.rewrites.some(rule => rule.source === '/(.*)'), 'Não reescrever páginas públicas para a home');
 
-console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados únicos e sincronização do head verificados.`);
+console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap e robots.txt verificados.`);

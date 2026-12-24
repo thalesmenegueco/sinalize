@@ -18,7 +18,7 @@ publicado ainda precisam ser obtidas no Search Console.
 | --- | --- | --- |
 | SEO-02 | Pré-renderização das páginas públicas, preservação das URLs e fallback de navegação | Implementada localmente; validação em navegador e deploy pendente |
 | SEO-01 | Títulos e descrições por página, canonicals, Open Graph e metadados | Implementada localmente; testes automatizados concluídos, validação em navegador e deploy pendente |
-| SEO-03 | Sitemap XML automático e robots.txt | Pendente |
+| SEO-03 | Sitemap XML automático e robots.txt | Implementada localmente; testes automatizados concluídos, validação HTTP e deploy pendentes |
 | SEO-04 | Configurar Search Console e acompanhar indexação e consultas | Pendente; requer acesso ao domínio |
 | SEO-05 | Revisão editorial, autoria, fontes, links internos e agrupamentos temáticos | Pendente |
 | SEO-06 | Medir e otimizar desempenho; metadados e dados estruturados de vídeo | Pendente |
@@ -72,7 +72,7 @@ dicionário não gera uma página por palavra nesta fase.
 ## Metadados por página (SEO-01)
 
 `src/seo/metadata.ts` centraliza os metadados e a lista de páginas públicas
-pré-renderizadas, que também servirá de base para o sitemap (SEO-03).
+pré-renderizadas, que também serve de base para o sitemap (SEO-03).
 As cinco seções principais têm título e descrição próprios. Os artigos herdam
 `title` e `description` de `src/articles/catalog.ts`, e cada aula utiliza
 `videoName` e `description` de `src/assets/modules.json`. Ao cadastrar uma aula
@@ -110,7 +110,30 @@ redirecionamentos para HTTP quando possível é uma melhoria de roteamento futur
 
 Os metadados ajudam a identificar o conteúdo e apresentar links compartilhados,
 mas os buscadores podem escolher títulos e trechos diferentes. Dados estruturados
-de vídeos, robots.txt e sitemap não fazem parte desta etapa.
+de vídeos ficam para a SEO-06; robots.txt e sitemap são tratados na SEO-03.
+
+## Sitemap e rastreamento (SEO-03)
+
+O build gera dois arquivos na raiz de `dist/`, após pré-renderizar as páginas:
+
+- `sitemap.xml`: lista as URLs canônicas absolutas das páginas públicas geradas
+  (seções, artigos e aulas cadastradas), usando o domínio de produção definido em
+  `src/seo/metadata.ts`. As URLs das aulas preservam os parâmetros públicos,
+  com o separador `&` devidamente escapado como `&amp;` no XML.
+- `robots.txt`: permite o rastreamento do site e indica o endereço absoluto
+  `https://sinalize.org/sitemap.xml` aos buscadores.
+
+Não é necessário manter uma lista manual: quando o catálogo de artigos ou aulas
+mudar, o próximo build atualiza o sitemap. A página 404, os fallbacks, aliases
+legados, assets, caminhos internos `/_ssg/` e variações com parâmetros de campanha
+não são listados. Não bloquear essas URLs genericamente no robots.txt, pois
+rastreadores precisam poder seguir redirecionamentos, ler noindex e acessar
+os recursos necessários à renderização. Exclusão do sitemap não impede, por si
+só, o rastreamento ou a indexação de uma URL.
+
+O sitemap não inclui `lastmod` enquanto não houver datas confiáveis de alterações
+relevantes por conteúdo. Também não atribui `priority` nem `changefreq` artificiais.
+O objetivo é facilitar a descoberta de páginas canônicas, sem prometer indexação.
 
 ### Regras para componentes novos
 
@@ -130,7 +153,9 @@ de vídeos, robots.txt e sitemap não fazem parte desta etapa.
 2. O último comando verifica páginas geradas, conteúdos esperados, referências
    de vídeo, assets do build, reescritas das aulas, fallbacks legados, metadados
    únicos por URL, canônicas, imagem social, noindex e paridade entre os metadados
-   estáticos e do cliente. Também testa a sincronização do head com um DOM mínimo.
+   estáticos e do cliente. Também testa a sincronização do head com um DOM mínimo,
+   a igualdade entre as URLs do sitemap e as canônicas geradas, o escape XML e
+   o conteúdo do robots.txt.
 3. Executar `npm run preview` em um ambiente que possa abrir a porta HTTP.
    Conferir a home, páginas de seção, artigos e aulas, inclusive recarregando
    links profundos, e comparar com `npm run dev`. O preview inclui um middleware
@@ -146,7 +171,10 @@ de vídeos, robots.txt e sitemap não fazem parte desta etapa.
    parâmetros em ordem diferente e links antigos; conferir também códigos 308/404.
 7. Conferir em produção se `/social-preview.png` é acessível e testar o
    compartilhamento da home, de um artigo e de uma aula.
-8. Após deploy em produção e configuração do Search Console, inspecionar URLs
+8. Após deploy em produção, conferir se `/sitemap.xml` e `/robots.txt` respondem
+   com status 200, conteúdo XML e texto, respectivamente, e se as URLs de aula
+   presentes no sitemap entregam o HTML correspondente.
+9. Após configuração do Search Console (SEO-04), enviar o sitemap, inspecionar URLs
    e o relatório de indexação. A pré-renderização facilita o rastreamento,
    mas não garante indexação, posições ou crescimento de tráfego.
 
