@@ -4,7 +4,7 @@
 import PageContent from '../PageContent.tsx'
 import ClassStudy from '../class-study/ClassStudy.tsx'
 import VideoExplainer from '../shared/video-explainer/VideoExplainer.tsx'
-import pageIcon from '../assets/img-home.png'
+import pageIcon from '../assets/img-home.svg'
 
 function ClassPage() {
     return (

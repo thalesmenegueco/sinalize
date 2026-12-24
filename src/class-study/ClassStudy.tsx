@@ -32,7 +32,7 @@ function ClassStudy() {
 
     return (
         <>
-            <h2 className='text-teal-dark text-3xl font-bold mb-6'>{classInfo?.videoName ?? "Aula Extra"}</h2>
+            <h2 className='text-brand-heading text-3xl font-bold mb-6'>{classInfo?.videoName ?? "Aula Extra"}</h2>
             <div className="video-wrapper">
                 <video
                     src={videoSrc}
@@ -51,7 +51,7 @@ function ClassStudy() {
                 <Flashcard flashcards={flashcardData} />
             )}
 
-            <div className="my-6 h-px bg-gray-300" />
+            <div className="my-6 h-px bg-edge" />
 
             {
                 <NavCard

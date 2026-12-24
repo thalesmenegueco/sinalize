@@ -27,8 +27,10 @@ Este site é para todos que quiserem estar prontos para uma conversa básica com
 | :--- | :--- |
 | **Cursos** (`/courses`) | Módulos de vídeo-aulas curtinhas, cada aula com vídeo + atividade de flashcards (texto em português ↔ vídeo em Libras). |
 | **Dicionário** (`/dictionary`) | Digite uma palavra em português e veja o sinal correspondente em vídeo (dados do Acessibilidade Brasil), com o widget VLibras como apoio. |
-| **Artigos** (`/articles-list`) | Artigos teóricos em português, renderizados a partir de arquivos Markdown. |
+| **Artigos** (`/articles-list`) | Conteúdo em português que conecta compreensão intuitiva e aplicação prática, renderizado a partir de arquivos Markdown. |
 | **Pura Libras** (`/puralibras`) | Biblioteca de vídeos curados no YouTube, com filtros por tags (Com Legenda, Mão Surd@, Com Áudio). |
+
+**Temas claro e escuro:** o seletor no cabeçalho oferece Claro (padrão na primeira visita), Escuro e Automático em todas as páginas. A escolha do usuário é lembrada no navegador, inclusive a opção Automático, que acompanha o tema do sistema. Consulte a [diretriz de temas visuais](docs/TEMAS_VISUAIS.md) para manter a identidade e o contraste ao desenvolver novos componentes.
 
 A acessibilidade é parte central: o site inclui o widget **VLibras** (gov.br) em todas as páginas, além de textos alternativos, `aria-labels` e navegação por teclado.
 
@@ -102,7 +104,9 @@ O "CMS" do site são arquivos JSON em `src/assets/` e arquivos Markdown em `src/
 | `src/assets/curated_videos.json` | Vídeos da seção Pura Libras: título, URL, thumbnail, duração e tags. |
 | `src/assets/videos_map.json` | Mapa palavra → ID do vídeo do dicionário (5.400+ palavras). |
 | `public/videos_map.json` | Cópia servida em runtime (`/videos_map.json`). Mantenha as duas em sincronia. |
-| `src/articles/articles-md/*.md` | Artigos: o nome do arquivo é o título exibido na lista. |
+| `src/articles/articles-md/*.md` | Artigos: o nome do arquivo sem extensão deve corresponder a `filename` em `src/articles/ArticleList.tsx`; o título exibido é independente. |
+
+Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos](docs/EDITORIAL_ARTIGOS.md), que reúne o princípio editorial, os públicos, os pilares e os critérios de qualidade do Sinalize.
 
 **Vídeos:** ficam no bucket público do Cloudflare R2 `pub-53c058da4b9543a8b580f5adffb6a867.r2.dev`, nas pastas `module-intro_videos/` (intro dos módulos), `classes_videos/` (aulas, por `videoId`), `flashcard-page/` (flashcards), `sinalize-public-project/` (dicionário) e `how-to_videos/` (tutoriais "como usar").
 
@@ -115,7 +119,7 @@ O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org).
 Sugestões, correções de conteúdo e novos artigos são muito bem-vindos:
 
 - Abra uma [issue](https://github.com/thalesmenegueco/sinalize/issues) para bugs, ideias ou erros de sinalização;
-- Envie um Pull Request — para conteúdo, cite a fonte (por exemplo, dicionários oficiais ou profissionais surdos).
+- Envie um Pull Request — para conteúdo, cite as fontes confiáveis e siga a [diretriz editorial](docs/EDITORIAL_ARTIGOS.md), priorizando também a produção intelectual de autores e pesquisadores surdos.
 
 ## Licença
 

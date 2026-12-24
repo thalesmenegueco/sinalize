@@ -1,6 +1,29 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@theme inline {
+  --color-page: var(--bg-color);
+  --color-surface: var(--card-bg);
+  --color-ink: var(--text-main);
+  --color-muted: var(--text-muted);
+  --color-edge-subtle: var(--border-subtle);
+  --color-edge: var(--border-color);
+  --color-edge-strong: var(--border-strong);
+  --color-brand-logo: var(--teal-logo);
+  --color-brand: var(--teal-main);
+  --color-brand-heading: var(--teal-heading);
+  --color-brand-soft: var(--teal-light);
+  --color-brand-fill: var(--teal-fill);
+  --color-brand-hover: var(--teal-hover);
+  --color-on-brand: var(--on-teal);
+  --color-amber-accent: var(--amber-accent);
+  --color-on-amber: var(--on-amber);
+  --color-badge: var(--badge-bg);
+  --color-badge-text: var(--badge-text);
+  --color-warning: var(--warning-color);
+  --color-error: var(--error-color);
+}
+
 /* * Hack de Acessibilidade/UX: Impede a tela de piscar com a seleção 
  * azul padrão nativa do SO quando o VLibras for forçado via evento sintético.
  

@@ -42,10 +42,10 @@ export function SearchBar({ onSearch }: SearchBarProps) {
   };
 
   return (
-    <section className="w-full max-w-md bg-[#ffffff] p-6 rounded-2xl shadow-sm border border-gray-100 mb-8 transition-all hover:shadow-md">
+    <section className="w-full max-w-md bg-surface p-6 rounded-2xl shadow-sm border border-edge-subtle mb-8 transition-all hover:shadow-md">
       {/* Removemos o onSubmit do form, pois controlaremos a submissão manualmente nos inputs/buttons */}
       <form onSubmit={(e) => e.preventDefault()}>
-        <label htmlFor="search-input" className="block text-sm font-medium text-[#6b7280] mb-2">
+        <label htmlFor="search-input" className="block text-sm font-medium text-muted mb-2">
           Qual palavra você quer aprender a sinalizar?
         </label>
         <div className="flex gap-2">
@@ -58,8 +58,8 @@ export function SearchBar({ onSearch }: SearchBarProps) {
               if (error) setError(false);
             }}
             onKeyDown={handleKeyDown} // Ouvinte direto para o Enter
-            className={`grow border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:border-transparent transition-shadow text-[#292524] placeholder:text-gray-400 
-              ${error ? 'border-[#f59e0b] ring-1 ring-[#f59e0b]' : 'border-[#9ca3af] focus:ring-[#0d9488]'}`}
+            className={`grow bg-surface border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:border-transparent transition-shadow text-ink placeholder:text-muted
+              ${error ? 'border-amber-accent ring-1 ring-amber-accent' : 'border-edge-strong focus:ring-brand'}`}
             placeholder="Ex: Acessibilidade..."
             aria-label="Palavra a ser traduzida para Libras"
           />
@@ -67,14 +67,14 @@ export function SearchBar({ onSearch }: SearchBarProps) {
             type="button" // Mudamos para button para não engatilhar o submit nativo acidentalmente
             onPointerDown={handlePointerDown}
             onClickCapture={handleClickCapture}
-            className="bg-[#0d9488] hover:bg-tealHover text-white font-semibold py-3 px-6 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0d9488]"
+            className="bg-brand-fill hover:bg-brand-hover text-on-brand font-semibold py-3 px-6 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-surface focus:ring-brand"
           >
             🔍
           </button>
         </div>
 
         {error && (
-          <p className="text-[#f59e0b] text-sm mt-2" aria-live="assertive">
+          <p className="text-warning text-sm mt-2" aria-live="assertive">
             Por favor, digite uma palavra para continuar.
           </p>
         )}

@@ -36,17 +36,17 @@ export function ActiveTranslation({ word }: ActiveTranslationProps) {
 
   return (
     <section 
-      className="w-full max-w-md bg-tealLight border-l-4 border-tealMain p-4 rounded-r-lg mb-8 animate-fade-in" 
+      className="w-full max-w-md bg-brand-soft border-l-4 border-brand p-4 rounded-r-lg mb-8 animate-fade-in"
       aria-live="polite"
     >
-      <p className="text-sm text-tealMain font-semibold mb-1">Traduzindo agora:</p>
+      <p className="text-sm text-brand font-semibold mb-1">Traduzindo agora:</p>
       <h2 
         ref={targetRef} 
-        className="text-2xl font-bold text-textMain cursor-default vlibras-target-word"
+        className="text-2xl font-bold text-ink cursor-default vlibras-target-word"
       >
         {word}
       </h2>
-      <p className="text-xs text-labelGray mt-2 flex items-center gap-1">
+      <p className="text-xs text-muted mt-2 flex items-center gap-1">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>

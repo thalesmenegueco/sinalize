@@ -1,0 +1,103 @@
+# Diretriz editorial — Artigos do Sinalize!
+
+## Propósito
+
+A seção [Artigos](https://sinalize.org/articles-list) complementa os cursos, o dicionário e a biblioteca Pura Libras. Seu objetivo não é constituir uma enciclopédia, mas ajudar o estudante a **aprender melhor, comunicar-se melhor e compreender melhor** a Libras e a realidade da comunidade surda.
+
+> Princípio editorial central: privilegiar a **compreensão intuitiva e a aplicação prática do conhecimento**.
+
+## Públicos e necessidades
+
+As prioridades abaixo são hipóteses editoriais, baseadas na proposta do Sinalize, e podem ser revistas a partir do retorno da comunidade e dos estudantes.
+
+| Público | Necessidade predominante | Prioridade inicial |
+| --- | --- | --- |
+| Iniciantes em Libras | Orientação e expectativas realistas sobre a aprendizagem | Alta |
+| Estudantes autodidatas | Estratégias de aprendizagem, compreensão, expressão e revisão | Alta |
+| Familiares, amigos e colegas de pessoas surdas | Comunicação cotidiana e respeito às preferências linguísticas individuais | Alta |
+| Profissionais de atendimento | Comunicação acessível e inclusiva | Média |
+| Pessoas interessadas em linguística | Compreensão da estrutura das línguas de sinais | Média |
+| Educadores | Recursos e atividades didáticas | Complementar |
+| Pessoas surdas e comunidade surda | Acessibilidade, representatividade e participação na produção e validação dos conteúdos | Transversal |
+
+Não presumir que todas as pessoas surdas usam Libras, têm as mesmas necessidades ou compartilham a mesma experiência linguística. Sempre que possível, incorporar perspectivas e contribuições da comunidade surda, incluindo autores e pesquisadores surdos.
+
+## Pilares editoriais
+
+1. **Primeiros passos:** orientação para quem está começando.
+2. **Aprendendo a aprender:** estratégias para desenvolver autonomia, memória, compreensão visual e produção.
+3. **Comunicação na prática:** estratégias para interações reais, mesmo com vocabulário limitado.
+4. **Entendendo a Libras:** estrutura linguística, uso do espaço, expressões não manuais e variação.
+5. **Cultura e comunidade surda:** experiências, perspectivas, identidade e diversidade.
+6. **Inclusão e acessibilidade:** barreiras comunicacionais e possibilidades de comunicação acessível.
+
+O tema pode pertencer a mais de um pilar; escolher o público e a necessidade principal antes de escrever.
+
+## Diferenciais editoriais
+
+Cada artigo deve privilegiar os elementos a seguir, adaptados à natureza do tema:
+
+- **Uma pergunta ou situação real como ponto de partida.** Mostrar por que o assunto importa antes de apresentar a teoria.
+- **Explicações acessíveis, sem simplificações conceituais incorretas.** Introduzir termos técnicos quando forem úteis, explicando-os por meio de analogias adequadas e exemplos. Distinguir Libras do português sinalizado e respeitar as variações linguísticas.
+- **Exemplos concretos.** Relacionar o conceito a diálogos, situações cotidianas ou dificuldades reais de aprendizagem, indicando quando se trata de uma ilustração, e não de uma regra universal.
+- **Vídeos demonstrativos em Libras.** Quando o tema se beneficia de uma demonstração visual, utilizar materiais próprios ou autorizados, devidamente atribuídos e linguisticamente confiáveis. Não inventar sinais, URLs ou supostas demonstrações. Caso o vídeo ainda não esteja disponível, registrar a necessidade como pendência de produção, sem publicar um player quebrado ou apresentar texto em português como equivalente a uma demonstração em Libras.
+- **Uma pequena atividade prática.** Propor uma ação realizável que exercite o conceito apresentado: observar, comparar, recordar, explicar, praticar ou refletir. Sempre que possível, incluir um critério simples de autocorreção.
+- **Links para cursos e outros conteúdos do Sinalize.** Oferecer próximos passos pertinentes ao tema, evitando links redundantes ou inexistentes.
+- **Referências confiáveis, priorizando também a produção intelectual de autores e pesquisadores surdos.** Verificar as fontes, atribuir corretamente os conhecimentos e distinguir resultados de estudos, orientações de especialistas e sugestões editoriais.
+
+A estrutura deve servir ao leitor, e não virar um formulário rígido. Elementos que não se aplicarem ao tema podem ser omitidos de maneira justificada. Preservar a simplicidade, a clareza e a autonomia do estudante.
+
+## Estrutura sugerida de um artigo
+
+1. Título informativo, preferencialmente orientado a uma pergunta ou objetivo concreto.
+2. Abertura: situação, pergunta ou dificuldade e sua relevância.
+3. Desenvolvimento: explicação intuitiva, seguida de aprofundamento quando necessário.
+4. Exemplos e demonstrações em Libras, integrados às explicações correspondentes.
+5. Atividade prática com orientação objetiva.
+6. Próximos passos: conteúdos relacionados no Sinalize.
+7. Referências: autoria, título, ano (quando disponível) e link verificável.
+
+Usar seções curtas, subtítulos descritivos e listas ou tabelas apenas quando ajudarem a compreensão. Empregar poucos ícones (como emojis) em locais estratégicos, para distinguir atividades, demonstrações, habilidades ou próximos passos. O ícone deve reforçar o significado do texto, nunca substituí-lo; evitar ícones puramente decorativos ou em todos os títulos. Evitar jargões sem definições, repetição, estatísticas não verificadas, promessas de fluência e teoria sem conexão com o objetivo do artigo.
+
+## Critérios de qualidade e acessibilidade
+
+Antes de considerar um artigo pronto para publicação:
+
+- [ ] O público, a necessidade e o objetivo de aprendizagem estão claros.
+- [ ] A introdução parte de uma pergunta ou situação relevante.
+- [ ] A explicação é intuitiva, precisa e sustentada por fontes confiáveis.
+- [ ] Os exemplos tornam o conceito mais concreto, sem confundir português com Libras.
+- [ ] As demonstrações em Libras estão corretas, acessíveis, autorizadas e funcionais; eventuais pendências estão identificadas ou a ausência foi justificada.
+- [ ] Há uma atividade prática acessível e coerente com o objetivo.
+- [ ] Os links internos e as referências foram verificados.
+- [ ] O texto respeita a diversidade da comunidade surda e considera a produção intelectual de autores surdos.
+- [ ] O artigo foi revisado linguisticamente; exemplos de sinais e construções de Libras devem ser validados por pessoas qualificadas, preferencialmente sinalizantes surdos, antes de serem apresentados como modelos.
+- [ ] A leitura e a navegação foram conferidas em tela pequena e por teclado; imagens informativas têm texto alternativo e os recursos audiovisuais contemplam as necessidades de acessibilidade pertinentes.
+
+Versões integrais dos artigos em Libras são uma possibilidade de evolução futura. A integração com VLibras não substitui essa produção humana nem a validação linguística.
+
+## Proposta inicial de produção
+
+O artigo existente, **Estratégias para Aprender Libras**, pertence principalmente ao pilar Aprendendo a aprender. Os temas abaixo constituem uma proposta de sequência para ampliar o acervo; títulos e ordem podem ser refinados conforme as necessidades dos leitores.
+
+| Ordem | Tema | Pilar principal |
+| --- | --- | --- |
+| 1 | Por onde começar a aprender Libras? | Primeiros passos |
+| 2 | Como manter uma conversa sabendo poucos sinais? | Comunicação na prática |
+| 3 | Libras não é português sinalizado | Entendendo a Libras |
+| 4 | Como desenvolver a compreensão visual em Libras? | Aprendendo a aprender |
+| 5 | A função das expressões faciais na Libras | Entendendo a Libras |
+| 6 | O que fazer quando não conheço um sinal? | Comunicação na prática |
+| 7 | Cultura surda: o que todo estudante de Libras deveria saber | Cultura e comunidade surda |
+| 8 | Como praticar Libras sozinho? | Aprendendo a aprender |
+
+Ao produzir os temas 4 e 8, verificar o artigo existente para complementar as estratégias disponíveis sem repetir conteúdo desnecessariamente.
+
+## Integração com o projeto
+
+- Os artigos são arquivos Markdown em `src/articles/articles-md/`.
+- Na listagem, manter os cards com largura uniforme, responsiva e limitada a uma coluna central (`max-w-2xl`), independentemente do comprimento do título. Usar a variante de borda mais contrastante de `NavCard` (`strongBorder`), com margens superior e inferior de 12 px (`verticalMargin={12}`). No hover, a cor e o deslocamento devem ser animados sem alterar as dimensões dos cards nem a posição dos vizinhos; não renderizar conteúdo adicional vazio. Preservar o visual padrão das outras áreas.
+- Atualmente, `src/articles/ArticleList.tsx` mantém manualmente o catálogo de títulos e links. Ao publicar um novo artigo, cadastrar `filename` (nome do arquivo Markdown sem a extensão), `title` (título exibido), `description` e `icon` nesse componente. O título exibido pode ter pontuação que não é válida em nomes de arquivos, como o ponto de interrogação.
+- `src/articles/components/ReadArticle.tsx` renderiza Markdown com `react-markdown` e `remark-gfm`. A interface atual não possui um componente de vídeo próprio para artigos. Não inserir HTML de vídeo esperando que seja renderizado: utilizar links válidos para demonstrações até existir suporte explícito a players ou incorporações.
+- Para os links internos, usar as rotas existentes: `/courses`, `/classes?moduleId=...&videoId=...`, `/dictionary`, `/puralibras` e `/article?name=...`, com nomes de artigos devidamente codificados na URL e identificadores reais.
+- Conferir a listagem e a leitura de cada novo artigo, seus links e sua visualização responsiva antes de publicar.

@@ -14,7 +14,7 @@ const Dictionary = () => {
 
     return (
         <>
-            <div className="bg-[#ffffff] text-[#292524] min-h-screen flex flex-col font-sans antialiased">
+            <div className="bg-page text-ink min-h-screen flex flex-col font-sans antialiased">
 
                 <SearchBar onSearch={handleSearch} />
 

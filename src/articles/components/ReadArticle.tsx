@@ -48,14 +48,14 @@ function ReadArticle() {
 
   const { markdown, error } = useMemo(() => resolveArticle(articleName), [articleName]);
 
-  if (error) return <p style={{ color: 'red' }}>Error: {error}</p>;
+  if (error) return <><Header /><p className="text-error p-8">Error: {error}</p><Footer /></>;
 
   return (
     <>
       <Header />
       {/* Depois adicionar a opção o vídeo de Libras */}
 
-      <article className="w-[90vw] prose prose-lg prose-slate max-w-none px-8 py-8 mx-auto">
+      <article className="w-[90vw] prose prose-lg prose-slate article-content max-w-none px-8 py-8 mx-auto">
         {/* 3. Render raw Markdown text to structured semantic elements */}
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}>

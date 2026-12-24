@@ -2,7 +2,7 @@ import '../index.css'
 import PageContent from '../PageContent.tsx'
 import Home from '../home/Home.tsx'
 import VideoExplainer from '../shared/video-explainer/VideoExplainer.tsx'
-import pageIcon from '../assets/img-home.png'
+import pageIcon from '../assets/img-home.svg'
 
 function HomePage() {
     return (

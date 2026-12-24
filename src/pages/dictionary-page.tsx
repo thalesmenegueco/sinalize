@@ -4,7 +4,7 @@ import Dictionary from '../dictionary/Dictionary.tsx'
 import VideoExplainer from '../shared/video-explainer/VideoExplainer.tsx'
 import NavCard from '../shared/nav-card/NavCard.tsx'
 import FutureFeatCards from '../dictionary/future-features-cards/FutureFeaturesCards.tsx'
-import pageIcon from '../assets/img-dict.png'
+import pageIcon from '../assets/img-dict.svg'
 
 function DictionaryPage() {
   return (

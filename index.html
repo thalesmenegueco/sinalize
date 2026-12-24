@@ -6,6 +6,17 @@
   <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sinalize!</title>
+  <script>
+    // Aplica a preferência salva antes da primeira pintura; sem escolha, usa o tema claro.
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('sinalize-theme'); } catch { /* sem armazenamento */ }
+      const theme = saved === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : saved === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 </head>
 
 <body>

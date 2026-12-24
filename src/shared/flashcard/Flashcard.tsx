@@ -80,38 +80,36 @@ function Flashcard({ flashcards }: FlashcardProps) {
   );
 
   const textHTML = (
-    <div className="text-4xl text-teal-dark font-bold text-center">
+    <div className="text-4xl text-brand-heading font-bold text-center">
       {currentCard.portugueseText}
     </div>
   );
 
   return (
     <div className="flex flex-col items-center w-full max-w-4xl mx-auto px-4 py-8">
-      <h2 className="text-teal-dark text-2xl font-bold mb-6">Cartões de Estudo! 👇</h2>
+      <h2 className="text-brand-heading text-2xl font-bold mb-6">Cartões de Estudo! 👇</h2>
 
       {/* Toggle de Modos */}
       <div className="flex flex-col items-center gap-4 mb-8 w-full max-w-150">
         <div
-          className="flex items-center bg-white p-2 rounded-full shadow-sm border border-gray-400"
+          className="flex items-center bg-surface p-2 rounded-full shadow-sm border border-edge-strong"
           role="radiogroup"
           aria-label="Modo de Estudo"
         >
           <button
             className={`px-6 py-2 rounded-full font-semibold transition-all duration-300 ${mode === 'libras'
-                ? 'bg-teal-main shadow-md'
-                : 'bg-transparent text-gray-600'
+                ? 'bg-brand-fill text-on-brand shadow-md'
+                : 'bg-transparent text-muted'
               }`}
-            style={mode === 'libras' ? { color: 'var(--teal-main)' } : undefined}
             onClick={() => handleModeChange('libras')}
           >
             Libras na Frente
           </button>
           <button
             className={`px-6 py-2 rounded-full font-semibold transition-all duration-300 ${mode === 'pt'
-                ? 'bg-teal-main shadow-md'
-                : 'bg-transparent text-gray-600'
+                ? 'bg-brand-fill text-on-brand shadow-md'
+                : 'bg-transparent text-muted'
               }`}
-            style={mode === 'pt' ? { color: 'var(--teal-main)' } : undefined}
             onClick={() => handleModeChange('pt')}
           >
             Português na Frente
@@ -132,7 +130,7 @@ function Flashcard({ flashcards }: FlashcardProps) {
         >
           {/* Face Frontal */}
           <div
-            className="absolute w-full h-full bg-white rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-gray-100"
+            className="absolute w-full h-full bg-surface rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-edge-subtle"
             style={{ backfaceVisibility: 'hidden' }}
           >
             {/* Tags */}
@@ -140,7 +138,7 @@ function Flashcard({ flashcards }: FlashcardProps) {
               {currentCard.tags.map((tag, index) => (
                 <span
                   key={index}
-                  className="bg-teal-light text-teal-dark px-3 py-1 rounded-full text-xs font-semibold"
+                  className="bg-brand-soft text-brand-heading px-3 py-1 rounded-full text-xs font-semibold"
                 >
                   {tag}
                 </span>
@@ -153,27 +151,27 @@ function Flashcard({ flashcards }: FlashcardProps) {
             </div>
 
             {/* Prompt */}
-            <div className="mt-6 text-lg text-gray-600 font-medium">
+            <div className="mt-6 text-lg text-muted font-medium">
               {mode === 'libras'
                 ? '🤔💭 Pare e Pense: como seria em português?'
                 : '🤔💭 Pare e Pense: como seria em Libras?'}
             </div>
 
             {/* Botão de Resposta */}
-            <button className="mt-4 bg-amber-accent text-white px-8 py-2 rounded-full text-base shadow-md bg-amber-600 hover:font-bold transition-colors">
+            <button className="mt-4 bg-amber-accent text-on-amber px-8 py-2 rounded-full text-base shadow-md hover:font-bold transition-colors">
               Clique para ver a Resposta
             </button>
           </div>
 
           {/* Face Traseira */}
           <div
-            className="absolute w-full h-full bg-teal-light rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-gray-100 z-0"
+            className="absolute w-full h-full bg-brand-soft rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-edge-subtle z-0"
             style={{
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)'
             }}
           >
-            <div className="mb-4 text-base text-gray-500">
+            <div className="mb-4 text-base text-muted">
               Seria algo parecido com isso:
             </div>
             <div className="grow flex items-center justify-center w-full">
@@ -187,17 +185,17 @@ function Flashcard({ flashcards }: FlashcardProps) {
       <div className="flex flex-col items-center gap-4 mt-6 w-full max-w-150">
         <div className="flex justify-between items-center w-full">
           <button
-            className="bg-white text-teal-main border-2 border-teal-main px-3 py-3 rounded-lg font-bold hover:bg-teal-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-surface text-brand border-2 border-brand px-3 py-3 rounded-lg font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={prevCard}
             disabled={currentIndex === 0}
           >
             Cartão Anterior
           </button>
-          <span className="text-gray-600 font-medium">
+          <span className="text-muted font-medium">
             {currentIndex + 1}/{flashcards.length}
           </span>
           <button
-            className="bg-white text-teal-main border-2 border-teal-main px-3 py-3 rounded-lg font-bold hover:bg-teal-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-surface text-brand border-2 border-brand px-3 py-3 rounded-lg font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={nextCard}
             disabled={currentIndex === flashcards.length - 1}
           >

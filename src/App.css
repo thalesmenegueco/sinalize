@@ -1,28 +1,101 @@
+/* Paleta semântica do Sinalize! — uma fonte de verdade para os dois temas. */
 :root {
-  /* Paleta de Cores - Sinalize! */
+  color-scheme: light;
   --bg-color: #fafaf9;
-  /* Off-white (Fundo da página) */
   --card-bg: #ffffff;
-  /* Branco (Cards) */
   --text-main: #292524;
-  /* Cinza Quase Preto (Texto Principal) */
   --text-muted: #6b7280;
-  /* Cinza Neutro (Labels e descrições) */
-  --border-color: #9ca3af;
-  /* Cinza Neutro (Bordas) */
+  --border-subtle: #e5e7eb;
+  --border-color: #d1d5db;
+  --border-strong: #9ca3af;
 
-  --teal-main: #0d9488;
-  /* Teal Principal (Interações e Identidade) */
-  --teal-dark: #0f766e;
-  /* Teal Escuro (Hover e Títulos) */
+  --teal-logo: #0d9488;
+  --teal-main: #0f766e;
+  --teal-heading: #0f766e;
   --teal-light: #f0fdfa;
-  /* Teal Claro (Backgrounds suaves) */
+  --teal-fill: #0f766e;
+  --teal-hover: #115e59;
+  --on-teal: #ffffff;
 
   --amber-accent: #f59e0b;
-  /* Amber (Acentos e badges) */
+  --on-amber: #422006;
+  --badge-bg: #bb5c00;
+  --badge-text: #ffffff;
+  --warning-color: #92400e;
+  --error-color: #b91c1c;
+  --modal-overlay: rgba(41, 37, 36, 0.75);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #141a19;
+  --card-bg: #202826;
+  --text-main: #f1f5f3;
+  --text-muted: #b5c1bd;
+  --border-subtle: #35423e;
+  --border-color: #45534e;
+  --border-strong: #778881;
+
+  --teal-logo: #5eead4;
+  --teal-main: #5eead4;
+  --teal-heading: #80e8d7;
+  --teal-light: #193a35;
+  --teal-fill: #5eead4;
+  --teal-hover: #99f6e4;
+  --on-teal: #102b27;
+
+  --amber-accent: #f3b34c;
+  --on-amber: #422006;
+  --badge-bg: #bf5900;
+  --badge-text: #ffffff;
+  --warning-color: #fbbf24;
+  --error-color: #fca5a5;
+  --modal-overlay: rgba(0, 0, 0, 0.78);
 }
 
 * {
   box-sizing: border-box;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}
+
+/* A mídia permanece com suas cores originais, essenciais à leitura dos sinais. */
+#root ::selection {
+  color: var(--on-teal);
+  background-color: var(--teal-fill);
+}
+
+#root :focus-visible {
+  outline: 2px solid var(--teal-main);
+  outline-offset: 4px;
+}
+
+/* O widget externo mantém sua própria aparência. */
+[vw] {
+  color-scheme: light;
+  color: #292524;
+}
+
+/* Tailwind Typography: as cores semânticas também chegam ao conteúdo Markdown. */
+.article-content {
+  --tw-prose-body: var(--text-main);
+  --tw-prose-headings: var(--text-main);
+  --tw-prose-lead: var(--text-muted);
+  --tw-prose-links: var(--teal-main);
+  --tw-prose-bold: var(--text-main);
+  --tw-prose-counters: var(--text-muted);
+  --tw-prose-bullets: var(--text-muted);
+  --tw-prose-hr: var(--border-color);
+  --tw-prose-quotes: var(--text-main);
+  --tw-prose-quote-borders: var(--teal-main);
+  --tw-prose-captions: var(--text-muted);
+  --tw-prose-kbd: var(--text-main);
+  --tw-prose-kbd-shadows: 128 128 128;
+  --tw-prose-code: var(--teal-heading);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border-color);
 }
