@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="/assets/favicon-N_AxWtmC.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinalize!</title>
+  <script>
+    // Aplica a preferência salva antes da primeira pintura; sem escolha, usa o tema claro.
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('sinalize-theme'); } catch { /* sem armazenamento */ }
+      const theme = saved === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : saved === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <script type="module" crossorigin src="/assets/index-C1X6u9-X.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-719LUrtE.css">
+  <meta name="robots" content="noindex" />
+</head>
+
+<body>
+  <div id="root" data-prerendered-path="/404"><main><div class="p-8 text-center"><h1 class="text-2xl font-bold">404 — Página não encontrada</h1><a class="text-brand underline" href="/" data-discover="true">Voltar ao início</a></div></main></div>
+
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+  </script>
+
+</body>
+
+</html>

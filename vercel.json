@@ -21,12 +21,45 @@
       "source": "/puralibras",
       "destination": "/pura-libras",
       "permanent": true
+    },
+    {
+      "source": "/_ssg/aulas/:modulo/:video",
+      "destination": "/aulas?modulo=:modulo&video=:video",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/aulas",
+      "has": [
+        {
+          "type": "query",
+          "key": "modulo",
+          "value": "(?<modulo>[1-9][0-9]*)"
+        },
+        {
+          "type": "query",
+          "key": "video",
+          "value": "(?<video>[1-9][0-9]*)"
+        }
+      ],
+      "missing": [
+        { "type": "query", "key": "moduleId" },
+        { "type": "query", "key": "videoId" }
+      ],
+      "destination": "/_ssg/aulas/:modulo/:video"
+    },
+    {
+      "source": "/aulas",
+      "destination": "/_spa"
+    },
+    {
+      "source": "/classes",
+      "destination": "/_spa"
+    },
+    {
+      "source": "/article",
+      "destination": "/_spa"
     }
   ]
 }

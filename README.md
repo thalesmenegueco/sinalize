@@ -72,7 +72,8 @@ Outros scripts:
 | Comando | O que faz |
 | :--- | :--- |
 | `npm run lint` | Roda o ESLint em todo o projeto. |
-| `npm run build` | Checa os tipos (`tsc -b`) e gera o build de produção em `dist/`. |
+| `npm run build` | Checa os tipos (`tsc -b`), compila o React e pré-renderiza as páginas públicas em HTML em `dist/`. |
+| `npm run check:ssg` | Após o build, verifica os HTMLs, seus assets e as regras de roteamento das aulas. |
 | `npm run preview` | Serve o build de produção localmente. |
 
 ## Estrutura do projeto
@@ -90,6 +91,8 @@ src/
 │                     #   Flashcard, VideoExplainer, SearchBar…)
 ├── hooks/            # leitura e filtragem dos JSONs de conteúdo
 ├── types/            # interfaces TypeScript dos dados
+├── routes/           # endereços públicos, compatibilidade e identidade da página estática
+├── entry-server.tsx  # geração do HTML com StaticRouter para as rotas públicas
 └── assets/           # conteúdo (JSONs) e imagens
 ```
 
@@ -112,7 +115,11 @@ Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos]
 
 ## Deploy
 
-O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O arquivo `vercel.json` configura `cleanUrls`, redirecionamentos permanentes (HTTP 308) das antigas rotas estáticas e uma reescrita para `/`, que dá suporte ao roteamento do SPA (links profundos como `/aulas?modulo=1&video=101` funcionam ao recarregar a página).
+O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O build padrão (`npm run build`) gera HTML estático para a home, cursos, dicionário, lista de artigos, artigos individuais, Pura Libras e aulas cadastradas. No navegador, o React hidrata esse HTML e continua oferecendo navegação e interatividade.
+
+O arquivo `vercel.json` usa `cleanUrls`, preserva os redirecionamentos das rotas antigas e reescreve as URLs de aulas com os parâmetros `modulo` e `video` para o respectivo arquivo estático interno. Os links legados que precisam de redirecionamento no cliente usam um shell vazio específico (`_spa.html`), não mais a home. A geração também inclui `404.html` para endereços inexistentes.
+
+Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, a estrutura dos arquivos gerados e o checklist de conferência de um deploy.
 
 ### Convenção de URLs
 

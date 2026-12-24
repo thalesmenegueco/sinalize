@@ -36,7 +36,13 @@ Referências: [Piepenbrock et al., 2014](https://pubmed.ncbi.nlm.nih.gov/2513532
 
 O atributo `data-theme` no elemento `html` determina a paleta ativa. Um script em
 `index.html` aplica o tema antes da primeira renderização para reduzir o flash de
-um fundo incorreto. O componente `ThemeProvider` mantém o estado em React.
+um fundo incorreto. O componente `ThemeProvider` sincroniza a escolha e a
+preferência do dispositivo com React via `useSyncExternalStore`. Na geração
+estática e na primeira renderização da hidratação, o snapshot é claro; o
+script no HTML aplica a paleta salva antes da primeira pintura, e o componente
+sincroniza a preferência real assim que o React é inicializado. Novos
+componentes não devem ler `window` ou `localStorage` diretamente durante
+a renderização inicial.
 
 ## Paleta e implementação
 

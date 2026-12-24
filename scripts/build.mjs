@@ -1,0 +1,62 @@
+import { build } from 'vite';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const dist = resolve('dist');
+// O bundle Node é temporário, fora do diretório publicado, e resolve
+// as dependências React normalmente a partir de node_modules.
+const serverDir = await mkdtemp(resolve('node_modules/.sinalize-ssg-'));
+const rootMarker = '<div id="root"></div>';
+const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+try {
+    await build({ build: { outDir: dist } });
+    await build({
+        build: {
+            ssr: 'src/entry-server.tsx',
+            outDir: serverDir,
+            emptyOutDir: true,
+            copyPublicDir: false,
+        },
+    });
+
+    const { pages, render } = await import(pathToFileURL(join(serverDir, 'entry-server.js')).href);
+    const template = await readFile(join(dist, 'index.html'), 'utf8');
+    if (!template.includes(rootMarker)) {
+        throw new Error('O HTML do Vite não contém o marcador de pré-renderização.');
+    }
+
+    // As rotas legadas e aulas sem correspondência ainda precisam do
+    // roteador cliente; o fallback não contém o HTML da página inicial.
+    await writeFile(join(dist, '_spa.html'), template);
+
+    const urls = new Set();
+    const files = new Set();
+
+    for (const { url, file } of pages) {
+        if (urls.has(url) || files.has(file)) throw new Error(`Rota SSG duplicada: ${url}`);
+        urls.add(url);
+        files.add(file);
+        const content = render(url);
+        if (!content.includes('<h1') || content.includes('Artigo não encontrado')) {
+            throw new Error(`Conteúdo SSG ausente ou inválido: ${url}`);
+        }
+        const html = template.replace(rootMarker, () =>
+            `<div id="root" data-prerendered-path="${escapeAttribute(url)}">${content}</div>`
+        );
+        const output = join(dist, file);
+        await mkdir(dirname(output), { recursive: true });
+        await writeFile(output, html);
+        console.log(`[SSG] ${url} → ${file}`);
+    }
+    // A Vercel usa 404.html para responder com status 404 quando uma rota
+    // estática não existe, sem transformar a página inicial em fallback.
+    const notFound = template
+        .replace('</head>', '  <meta name="robots" content="noindex" />\n</head>')
+        .replace(rootMarker, () => `<div id="root" data-prerendered-path="/404">${render('/404')}</div>`);
+    await writeFile(join(dist, '404.html'), notFound);
+    console.log(`[SSG] ${pages.length} páginas públicas geradas + página 404.`);
+} finally {
+    await rm(serverDir, { recursive: true, force: true });
+}

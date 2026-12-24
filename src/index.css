@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* O HTML e os bundles gerados não são fontes para compilar novos estilos. */
+@source not "../dist";
 @plugin "@tailwindcss/typography";
 
 @theme inline {
