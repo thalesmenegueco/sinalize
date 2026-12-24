@@ -2,7 +2,7 @@
 
 ## Propósito
 
-A seção [Artigos](https://sinalize.org/articles-list) complementa os cursos, o dicionário e a biblioteca Pura Libras. Seu objetivo não é constituir uma enciclopédia, mas ajudar o estudante a **aprender melhor, comunicar-se melhor e compreender melhor** a Libras e a realidade da comunidade surda.
+A seção [Artigos](https://sinalize.org/artigos) complementa os cursos, o dicionário e a biblioteca Pura Libras. Seu objetivo não é constituir uma enciclopédia, mas ajudar o estudante a **aprender melhor, comunicar-se melhor e compreender melhor** a Libras e a realidade da comunidade surda.
 
 > Princípio editorial central: privilegiar a **compreensão intuitiva e a aplicação prática do conhecimento**.
 
@@ -97,7 +97,7 @@ Ao produzir os temas 4 e 8, verificar o artigo existente para complementar as es
 
 - Os artigos são arquivos Markdown em `src/articles/articles-md/`.
 - Na listagem, manter os cards com largura uniforme, responsiva e limitada a uma coluna central (`max-w-2xl`), independentemente do comprimento do título. Usar a variante de borda mais contrastante de `NavCard` (`strongBorder`), com margens superior e inferior de 12 px (`verticalMargin={12}`). No hover, a cor e o deslocamento devem ser animados sem alterar as dimensões dos cards nem a posição dos vizinhos; não renderizar conteúdo adicional vazio. Preservar o visual padrão das outras áreas.
-- Atualmente, `src/articles/ArticleList.tsx` mantém manualmente o catálogo de títulos e links. Ao publicar um novo artigo, cadastrar `filename` (nome do arquivo Markdown sem a extensão), `title` (título exibido), `description` e `icon` nesse componente. O título exibido pode ter pontuação que não é válida em nomes de arquivos, como o ponto de interrogação.
+- O catálogo em `src/articles/catalog.ts` é a fonte única para a listagem e a leitura. Ao publicar um artigo, cadastrar `slug` (único, em português, em minúsculas, sem acentos e com hífens), `filename` (nome do arquivo Markdown sem a extensão), `title` (título exibido), `description` e `icon`. O título pode conter pontuação, como o ponto de interrogação; o slug é independente do título e do nome do arquivo e deve permanecer estável após a publicação. Preservar também `legacyNames` dos artigos que já tinham links públicos antes da migração.
 - `src/articles/components/ReadArticle.tsx` renderiza Markdown com `react-markdown` e `remark-gfm`. A interface atual não possui um componente de vídeo próprio para artigos. Não inserir HTML de vídeo esperando que seja renderizado: utilizar links válidos para demonstrações até existir suporte explícito a players ou incorporações.
-- Para os links internos, usar as rotas existentes: `/courses`, `/classes?moduleId=...&videoId=...`, `/dictionary`, `/puralibras` e `/article?name=...`, com nomes de artigos devidamente codificados na URL e identificadores reais.
+- Para os links internos, usar caminhos relativos ao domínio: `/cursos`, `/aulas?modulo=...&video=...`, `/dicionario`, `/pura-libras`, `/artigos` e `/artigos/<slug>`, com identificadores reais e slugs cadastrados no catálogo.
 - Conferir a listagem e a leitura de cada novo artigo, seus links e sua visualização responsiva antes de publicar.

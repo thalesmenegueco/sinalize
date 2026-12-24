@@ -25,10 +25,10 @@ Este site é para todos que quiserem estar prontos para uma conversa básica com
 
 | Área | O que faz |
 | :--- | :--- |
-| **Cursos** (`/courses`) | Módulos de vídeo-aulas curtinhas, cada aula com vídeo + atividade de flashcards (texto em português ↔ vídeo em Libras). |
-| **Dicionário** (`/dictionary`) | Digite uma palavra em português e veja o sinal correspondente em vídeo (dados do Acessibilidade Brasil), com o widget VLibras como apoio. |
-| **Artigos** (`/articles-list`) | Conteúdo em português que conecta compreensão intuitiva e aplicação prática, renderizado a partir de arquivos Markdown. |
-| **Pura Libras** (`/puralibras`) | Biblioteca de vídeos curados no YouTube, com filtros por tags (Com Legenda, Mão Surd@, Com Áudio). |
+| **Cursos** (`/cursos`) | Módulos de vídeo-aulas curtinhas, cada aula com vídeo + atividade de flashcards (texto em português ↔ vídeo em Libras). |
+| **Dicionário** (`/dicionario`) | Digite uma palavra em português e veja o sinal correspondente em vídeo (dados do Acessibilidade Brasil), com o widget VLibras como apoio. |
+| **Artigos** (`/artigos`) | Conteúdo em português que conecta compreensão intuitiva e aplicação prática, renderizado a partir de arquivos Markdown. |
+| **Pura Libras** (`/pura-libras`) | Biblioteca de vídeos curados no YouTube, com filtros por tags (Com Legenda, Mão Surd@, Com Áudio). |
 
 **Temas claro e escuro:** o seletor no cabeçalho oferece Claro (padrão na primeira visita), Escuro e Automático em todas as páginas. A escolha do usuário é lembrada no navegador, inclusive a opção Automático, que acompanha o tema do sistema. Consulte a [diretriz de temas visuais](docs/TEMAS_VISUAIS.md) para manter a identidade e o contraste ao desenvolver novos componentes.
 
@@ -104,7 +104,7 @@ O "CMS" do site são arquivos JSON em `src/assets/` e arquivos Markdown em `src/
 | `src/assets/curated_videos.json` | Vídeos da seção Pura Libras: título, URL, thumbnail, duração e tags. |
 | `src/assets/videos_map.json` | Mapa palavra → ID do vídeo do dicionário (5.400+ palavras). |
 | `public/videos_map.json` | Cópia servida em runtime (`/videos_map.json`). Mantenha as duas em sincronia. |
-| `src/articles/articles-md/*.md` | Artigos: o nome do arquivo sem extensão deve corresponder a `filename` em `src/articles/ArticleList.tsx`; o título exibido é independente. |
+| `src/articles/articles-md/*.md` | Artigos: o nome do arquivo sem extensão deve corresponder a `filename` em `src/articles/catalog.ts`. O catálogo define também o `slug` público, independente do título exibido. |
 
 Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos](docs/EDITORIAL_ARTIGOS.md), que reúne o princípio editorial, os públicos, os pilares e os critérios de qualidade do Sinalize.
 
@@ -112,7 +112,15 @@ Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos]
 
 ## Deploy
 
-O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O arquivo `vercel.json` configura `cleanUrls` e redireciona todas as rotas para `/`, o que dá suporte ao roteamento do SPA (links profundos como `/classes?moduleId=1&videoId=101` funcionam ao recarregar a página).
+O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O arquivo `vercel.json` configura `cleanUrls`, redirecionamentos permanentes (HTTP 308) das antigas rotas estáticas e uma reescrita para `/`, que dá suporte ao roteamento do SPA (links profundos como `/aulas?modulo=1&video=101` funcionam ao recarregar a página).
+
+### Convenção de URLs
+
+- As rotas públicas são em português, sem acentos, em minúsculas e com hífens entre palavras: `/cursos`, `/dicionario`, `/artigos`, `/pura-libras`.
+- Aulas usam `/aulas?modulo=1&video=101`; os identificadores dos módulos e vídeos continuam sendo os mesmos do JSON.
+- Cada artigo tem um slug explícito e único em `src/articles/catalog.ts` (ex.: `/artigos/por-onde-comecar-a-aprender-libras`). O slug deve permanecer estável ao editar o título ou renomear o arquivo Markdown.
+- Para links internos no React, usar `src/routes/paths.ts`; em Markdown, usar os caminhos relativos ao domínio (iniciados por `/`).
+- Links antigos permanecem compatíveis: rotas estáticas são redirecionadas também no React Router, e os links `/classes?moduleId=...&videoId=...` e `/article?name=...` são convertidos para os novos endereços no cliente, sem criar entradas intermediárias no histórico.
 
 ## Contribuindo
 

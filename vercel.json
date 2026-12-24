@@ -1,6 +1,28 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/courses",
+      "destination": "/cursos",
+      "permanent": true
+    },
+    {
+      "source": "/dictionary",
+      "destination": "/dicionario",
+      "permanent": true
+    },
+    {
+      "source": "/articles-list",
+      "destination": "/artigos",
+      "permanent": true
+    },
+    {
+      "source": "/puralibras",
+      "destination": "/pura-libras",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

@@ -1,38 +1,13 @@
 // components/ModuleDetails.tsx
 import React from 'react';
 import { useModuleById } from '../../hooks/useClassModule';
-// import { useNavigate } from 'react-router-dom';
+import { lessonPath } from '../../routes/paths';
 
 interface ModuleDetailsProps {
   moduleId: number;
 }
 
-/*
-
-type QueryClassParams = {
-  moduleId: number;
-  videoId: number;
-}
-
-*/
-
 export const ModuleDetails: React.FC<ModuleDetailsProps> = ({ moduleId }) => {
-
-  // Para acessar as aulas
-  /*
-  const navigate = useNavigate()
-
-  const openPage = (localModuleId: number, localClassId: number) => {
-    // Define os parâmetros que você quer enviar
-    const meusParametros: QueryClassParams = {moduleId: localModuleId, videoId: localClassId}
-
-    navigate({
-      pathname: 'https://sinalize.org/classes',
-      search: `?moduleId=${Number(meusParametros.moduleId)}&videoId=${Number(meusParametros.videoId)}`
-    })
-  }
-
-  */
 
   // Chamada limpa e encapsulada
   const moduleData = useModuleById(moduleId);
@@ -67,7 +42,7 @@ export const ModuleDetails: React.FC<ModuleDetailsProps> = ({ moduleId }) => {
         {/* O método .map() substitui o laço for */}
         {moduleData.classes.map((courseClass) => (
           <li key={courseClass.videoName}>
-            👉 <a href={`https://sinalize.org/classes?moduleId=${String(moduleId)}&videoId=${String(courseClass.videoId)}`}>
+            👉 <a href={lessonPath(moduleId, courseClass.videoId)}>
               {courseClass.videoName}
             </a>
           </li>

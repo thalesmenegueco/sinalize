@@ -1,64 +1,37 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import Header from '../../shared/header/Header'
 import Footer from '../../shared/footer/Footer'
+import { articles } from '../catalog'
+import { paths } from '../../routes/paths'
 
-// Load all markdown files using Vite's import.meta.glob
-// The '?raw' query parameter imports the file content as a string
-const markdownFiles = import.meta.glob('/src/articles/articles-md/*.md', {
+// O catálogo associa o slug público ao arquivo Markdown correspondente.
+const markdownFiles = import.meta.glob<string>('/src/articles/articles-md/*.md', {
   query: '?raw',
-  eager: true
+  import: 'default',
+  eager: true,
 });
 
-// Resolve o conteúdo do artigo a partir do nome vindo da URL.
-// A leitura é síncrona (import eager), então o resultado pode ser derivado
-// diretamente com useMemo em vez de ser sincronizado via useEffect.
-function resolveArticle(articleName: string): { markdown: string; error: string | null } {
-  // Handle cases where the URL doesn't have the search param yet
-  if (!articleName) {
-    return {
-      markdown: '# Selecione um arquivo para ler \nVeja a lista de arquivos 👉 [aqui](https://sinalize.org/articles-list "📄✍️ Lista de Artigos")',
-      error: null,
-    };
-  }
-
-  // Auto-append .md extension if the parameter omits it
-  const cleanFilename = articleName.endsWith('.md') ? articleName : `${articleName}.md`;
-
-  // Find the matching markdown file from the imported modules
-  const matchedFile = Object.entries(markdownFiles).find(([path]) => {
-    const filename = path.split('/').pop(); // Extract filename from path
-    return filename === cleanFilename;
-  });
-
-  if (!matchedFile) {
-    return { markdown: '', error: `File "${cleanFilename}" not found.` };
-  }
-
-  // The imported content is in the format { default: "content" }
-  return { markdown: (matchedFile[1] as { default: string }).default, error: null };
-}
-
 function ReadArticle() {
-  const [searchParams] = useSearchParams();
+  const { slug } = useParams();
+  const article = articles.find(item => item.slug === slug);
+  const markdown = article && markdownFiles[`/src/articles/articles-md/${article.filename}.md`];
 
-  const articleName = decodeURIComponent(searchParams.get('name') || '');
-
-  const { markdown, error } = useMemo(() => resolveArticle(articleName), [articleName]);
-
-  if (error) return <><Header /><p className="text-error p-8">Error: {error}</p><Footer /></>;
+  if (markdown === undefined) return <>
+    <Header />
+    <div className="p-8 text-center">
+      <h1 className="text-2xl font-bold">Artigo não encontrado</h1>
+      <Link to={paths.articles} className="text-brand underline">Voltar à lista de artigos</Link>
+    </div>
+    <Footer />
+  </>;
 
   return (
     <>
       <Header />
-      {/* Depois adicionar a opção o vídeo de Libras */}
-
       <article className="w-[90vw] prose prose-lg prose-slate article-content max-w-none px-8 py-8 mx-auto">
-        {/* 3. Render raw Markdown text to structured semantic elements */}
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>
           {markdown}
         </ReactMarkdown>
       </article>

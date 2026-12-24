@@ -1,4 +1,4 @@
-Voltar à [lista de artigos](https://sinalize.org/articles-list)
+Voltar à [lista de artigos](/artigos)
 
 ✍️👤 Autor(a): Thales Menegueço
 

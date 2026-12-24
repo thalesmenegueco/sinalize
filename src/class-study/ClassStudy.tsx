@@ -8,9 +8,9 @@ import NavCard from '../shared/nav-card/NavCard.tsx';
 function ClassStudy() {
     const [searchParams] = useSearchParams();
 
-    // Obtém os valores usando a chave exata - classes?moduleId=1&videoId=101
-    const moduleId = Number(searchParams.get('moduleId'));
-    const videoId = Number(searchParams.get('videoId'));
+    // Parâmetros públicos em português: /aulas?modulo=1&video=101.
+    const moduleId = Number(searchParams.get('modulo'));
+    const videoId = Number(searchParams.get('video'));
 
     {/*"https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/" + courseClass.videoId + ".mp4"
         target="_blank"

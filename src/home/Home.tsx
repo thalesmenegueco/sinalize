@@ -1,4 +1,5 @@
 import NavCard from "../shared/nav-card/NavCard";
+import { paths } from "../routes/paths";
 
 
 function Home() {
@@ -13,7 +14,7 @@ function Home() {
                     description="Aprenda naturalmente como numa conversa."
                     icon="🎴"
                     badgeText="Prática"
-                    link="/courses"
+                    link={paths.courses}
                 />
 
                 <NavCard
@@ -21,7 +22,7 @@ function Home() {
                     description="Busque uma palavra em português e veja a tradução em sinais."
                     icon="🔍"
                     badgeText="VLibras + INES"
-                    link="/dictionary"
+                    link={paths.dictionary}
                 />
 
                 <NavCard
@@ -29,7 +30,7 @@ function Home() {
                     description="Aprenda mais sobre a teoria e a realidade atual da Libras."
                     icon="📄"
                     badgeText="Teoria"
-                    link="/articles-list"
+                    link={paths.articles}
                 />
 
                 <NavCard
@@ -37,7 +38,7 @@ function Home() {
                     description="Conteúdo escolhido a dedo totalmente em Libras."
                     icon="📺"
                     badgeText="Vídeos em Libras"
-                    link="/puralibras"
+                    link={paths.puraLibras}
                 />
             </section>
 

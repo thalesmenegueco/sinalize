@@ -1,4 +1,4 @@
-[← Voltar à lista de artigos](/articles-list)
+[← Voltar à lista de artigos](/artigos)
 
 # Por onde começar a aprender Libras?
 
@@ -35,10 +35,10 @@ Uma sequência possível para iniciar é:
 
 | O que você quer conseguir fazer? | Onde praticar no Sinalize |
 | --- | --- |
-| Iniciar uma conversa e perguntar se alguém está bem | [Aula 1 — Cumprimente](/classes?moduleId=1&videoId=101) |
-| Dizer seu nome e perguntar o nome da outra pessoa | [Aula 2 — Se apresente](/classes?moduleId=1&videoId=102) |
-| Fazer perguntas e observar as expressões faciais | [Aula 3 — Pergunte + expressão facial](/classes?moduleId=1&videoId=103) |
-| Combinar o que aprendeu em uma interação | [Desafio de conversação](/classes?moduleId=1&videoId=104) |
+| Iniciar uma conversa e perguntar se alguém está bem | [Aula 1 — Cumprimente](/aulas?modulo=1&video=101) |
+| Dizer seu nome e perguntar o nome da outra pessoa | [Aula 2 — Se apresente](/aulas?modulo=1&video=102) |
+| Fazer perguntas e observar as expressões faciais | [Aula 3 — Pergunte + expressão facial](/aulas?modulo=1&video=103) |
+| Combinar o que aprendeu em uma interação | [Desafio de conversação](/aulas?modulo=1&video=104) |
 
 ▶️ Essas aulas contêm demonstrações em Libras e flashcards. Observe os vídeos antes de tentar reproduzir os sinais. As frases em português indicam a intenção comunicativa, e não uma ordem de palavras que você deva copiar ao sinalizar.
 
@@ -62,9 +62,9 @@ Nos cartões de estudo do Sinalize, você pode alternar entre **Libras na frente
 
 Você não precisa estudar tudo ao mesmo tempo. Cada ferramenta pode ajudar em um momento diferente:
 
-- [**Cursos**](/courses): siga uma sequência de situações comunicativas e pratique com videoaulas e flashcards.
-- [**Dicionário**](/dictionary): consulte um sinal quando sentir necessidade de expressar ou compreender determinada ideia. Uma palavra em português pode ter diferentes traduções conforme o contexto; compare fontes e observe o uso real.
-- [**Pura Libras**](/puralibras): tenha contato com conteúdos de diferentes sinalizantes. Comece por um trecho curto de um vídeo legendado, como *Dicas para quem quiser aprender Libras*, do Visurdo, disponível na biblioteca.
+- [**Cursos**](/cursos): siga uma sequência de situações comunicativas e pratique com videoaulas e flashcards.
+- [**Dicionário**](/dicionario): consulte um sinal quando sentir necessidade de expressar ou compreender determinada ideia. Uma palavra em português pode ter diferentes traduções conforme o contexto; compare fontes e observe o uso real.
+- [**Pura Libras**](/pura-libras): tenha contato com conteúdos de diferentes sinalizantes. Comece por um trecho curto de um vídeo legendado, como *Dicas para quem quiser aprender Libras*, do Visurdo, disponível na biblioteca.
 
 E o alfabeto manual? A datilologia é um recurso útil, por exemplo, para soletrar nomes próprios e outros termos quando necessário. Você pode aprendê-la em paralelo às primeiras situações de conversa, sem precisar dominar todo o alfabeto antes de conhecer outros sinais.
 
@@ -82,7 +82,7 @@ Você também poderá encontrar sinais diferentes para uma mesma ideia. Não con
 
 Reserve cerca de 10 a 15 minutos, ou divida a atividade em etapas menores, de acordo com seu ritmo.
 
-1. Acesse a [aula **Se apresente**](/classes?moduleId=1&videoId=102) e observe as demonstrações de como apresentar-se e perguntar o nome de outra pessoa.
+1. Acesse a [aula **Se apresente**](/aulas?modulo=1&video=102) e observe as demonstrações de como apresentar-se e perguntar o nome de outra pessoa.
 2. Use os flashcards no modo **Libras na Frente**. Tente reconhecer cada mensagem antes de revelar a resposta.
 3. Troque para **Português na Frente** e tente produzir as mensagens antes de assistir à demonstração.
 4. Imagine que está conhecendo alguém: pratique dizer seu nome e perguntar o nome da outra pessoa. Se quiser, grave um vídeo só para sua revisão.
@@ -102,7 +102,7 @@ Você não precisa conhecer todos os sinais para começar a estudar comunicaçã
 
 Uma primeira meta não precisa ser “ser fluente em Libras”. Pode ser algo muito mais concreto: **conseguir apresentar-se e iniciar uma conversa simples em Libras**.
 
-[Comece pelo módulo Primeiros Sinais](/courses) e avance no seu próprio ritmo.
+[Comece pelo módulo Primeiros Sinais](/cursos) e avance no seu próprio ritmo.
 
 ---
 
