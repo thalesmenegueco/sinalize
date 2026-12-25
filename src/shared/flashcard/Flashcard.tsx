@@ -119,7 +119,7 @@ function Flashcard({ flashcards }: FlashcardProps) {
 
       {/* Flashcard 3D */}
       <div
-        className="w-full max-w-150 h-125 cursor-pointer"
+        className="w-full max-w-150 h-131 cursor-pointer"
         style={{ perspective: '1000px' }}
         onClick={toggleFlip}
       >
@@ -130,11 +130,11 @@ function Flashcard({ flashcards }: FlashcardProps) {
         >
           {/* Face Frontal */}
           <div
-            className="absolute w-full h-full bg-surface rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-edge-subtle"
+            className="absolute w-full h-full bg-surface rounded-2xl flex flex-col items-center justify-center p-8 pt-4 text-center border border-edge-subtle"
             style={{ backfaceVisibility: 'hidden' }}
           >
             {/* Tags */}
-            <div className="absolute top-4 left-4 flex gap-2">
+            <div className="w-full flex flex-wrap gap-2 mb-3 shrink-0">
               {currentCard.tags.map((tag, index) => (
                 <span
                   key={index}
@@ -146,7 +146,7 @@ function Flashcard({ flashcards }: FlashcardProps) {
             </div>
 
             {/* Conteúdo baseado no modo */}
-            <div className="grow flex items-center justify-center w-full">
+            <div className="flex-1 min-h-0 flex items-center justify-center w-full">
               {mode === 'libras' ? videoHTML : textHTML}
             </div>
 
