@@ -124,7 +124,7 @@ Cada página pública inclui título, descrição, canonical e tags Open Graph/T
 
 O build também gera `dist/sitemap.xml`, com todas as URLs canônicas das páginas públicas pré-renderizadas (incluindo artigos e aulas cadastradas), e `dist/robots.txt`, que permite o rastreamento e anuncia o sitemap. Os dois são publicados na raiz do domínio; suas listas não precisam de manutenção manual ao adicionar novos conteúdos.
 
-Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, a estrutura dos arquivos gerados e o checklist de conferência de um deploy.
+Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, a estrutura dos arquivos gerados, o checklist de conferência de um deploy e o procedimento de configuração e acompanhamento no Google Search Console (SEO-04).
 
 ### Convenção de URLs
 

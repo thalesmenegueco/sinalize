@@ -18,8 +18,8 @@ publicado ainda precisam ser obtidas no Search Console.
 | --- | --- | --- |
 | SEO-02 | Pré-renderização das páginas públicas, preservação das URLs e fallback de navegação | Implementada localmente; validação em navegador e deploy pendente |
 | SEO-01 | Títulos e descrições por página, canonicals, Open Graph e metadados | Implementada localmente; testes automatizados concluídos, validação em navegador e deploy pendente |
-| SEO-03 | Sitemap XML automático e robots.txt | Implementada localmente; testes automatizados concluídos, validação HTTP e deploy pendentes |
-| SEO-04 | Configurar Search Console e acompanhar indexação e consultas | Pendente; requer acesso ao domínio |
+| SEO-03 | Sitemap XML automático e robots.txt | Implementada; testes automatizados concluídos, sitemap e robots.txt publicados e conferidos em 24/12/2026; validação HTTP detalhada das rotas pendente |
+| SEO-04 | Configurar Search Console e acompanhar indexação e consultas | Configuração inicial concluída em 24/12/2026 (propriedade verificada por TXT e sitemap enviado, confirmados pelo responsável); processamento, inspeção de URLs e acompanhamento inicial pendentes |
 | SEO-05 | Revisão editorial, autoria, fontes, links internos e agrupamentos temáticos | Pendente |
 | SEO-06 | Medir e otimizar desempenho; metadados e dados estruturados de vídeo | Pendente |
 | SEO-07 | Avaliar páginas individuais do dicionário | Pendente; começar por um conjunto pequeno de verbetes validados |
@@ -134,6 +134,108 @@ só, o rastreamento ou a indexação de uma URL.
 O sitemap não inclui `lastmod` enquanto não houver datas confiáveis de alterações
 relevantes por conteúdo. Também não atribui `priority` nem `changefreq` artificiais.
 O objetivo é facilitar a descoberta de páginas canônicas, sem prometer indexação.
+
+## Google Search Console (SEO-04)
+
+O Search Console permite acompanhar como o Google descobre, rastreia e indexa
+as páginas do Sinalize!, além de analisar consultas e tráfego da pesquisa
+orgânica. Não é necessário instalar Google Analytics, scripts de rastreamento,
+cookies, novas dependências ou componentes React para esta etapa.
+
+### Configuração inicial
+
+1. Acessar [Google Search Console](https://search.google.com/search-console)
+   com a conta Google responsável pelo projeto. Se a propriedade já existir,
+   selecionar a existente em vez de criar outra desnecessariamente.
+2. Caso ainda não exista, adicionar uma propriedade do tipo **Domínio** com o
+   valor `sinalize.org` (sem protocolo, `www` ou barra). É a opção recomendada,
+   pois abrange HTTP, HTTPS e subdomínios.
+3. Copiar o valor de verificação TXT fornecido pelo Google e adicioná-lo na zona
+   DNS efetivamente responsável por `sinalize.org`. O provedor DNS pode ser
+   diferente da Vercel. Usar o nome/host indicado pelo provedor para a raiz do
+   domínio (comumente `@`), sem substituir registros existentes, modificar
+   nameservers ou alterar os registros de hospedagem e e-mail. Não registrar
+   senhas ou tokens de autenticação no repositório.
+4. Voltar ao Search Console e verificar a propriedade. Se o registro ainda não
+   for detectado, aguardar a propagação do DNS e repetir a verificação. Manter o
+   registro TXT após a confirmação. Se não houver acesso ao DNS, a alternativa
+   é uma propriedade de prefixo de URL `https://sinalize.org/` com o arquivo
+   HTML fornecido pelo Google em `public/`, publicado sem renomear ou modificar
+   seu conteúdo. Nesse caso, verificar se a URL exata do arquivo responde sem
+   redirecionamento e manter o arquivo nos builds futuros.
+5. Na propriedade correta, abrir **Sitemaps** e enviar
+   `https://sinalize.org/sitemap.xml` (ou `sitemap.xml` quando a interface já
+   apresentar o prefixo). Conferir o processamento e possíveis erros. Não é
+   necessário reenviar o sitemap a cada artigo ou aula: seu conteúdo é
+   atualizado pelo build no mesmo endereço.
+6. Usar **Inspeção de URL** para testar, individualmente, uma amostra representativa
+   do conteúdo publicado:
+
+   - `https://sinalize.org/`
+   - `https://sinalize.org/cursos`
+   - `https://sinalize.org/dicionario`
+   - `https://sinalize.org/artigos`
+   - `https://sinalize.org/artigos/por-onde-comecar-a-aprender-libras`
+   - `https://sinalize.org/aulas?modulo=1&video=101`
+   - `https://sinalize.org/pura-libras`
+
+   Conferir o teste de URL ativa, disponibilidade para indexação, conteúdo
+   renderizado e canonical declarada. Quando houver dados de indexação, comparar
+   a canonical selecionada pelo Google com a declarada. Solicitar indexação das
+   páginas prioritárias novas ou alteradas quando necessário, sem requisições
+   repetitivas. As aulas merecem atenção especial por usarem parâmetros na URL.
+
+### Acompanhamento
+
+Nas primeiras quatro semanas após o envio, revisar os seguintes relatórios
+semanalmente. Com dados suficientes, passar para uma revisão mensal, comparando
+períodos equivalentes (por exemplo, últimos 28 dias contra 28 dias anteriores).
+
+| Relatório | Indicadores e verificações | Decisão possível |
+| --- | --- | --- |
+| Sitemaps | Status, última leitura e páginas descobertas | Investigar falhas de leitura e divergências na lista de URLs |
+| Indexação de páginas | URLs indexadas e não indexadas; motivos das exclusões | Investigar falhas nas páginas canônicas desejadas; exclusões esperadas de aliases e 404 não são automaticamente problemas |
+| Desempenho (pesquisa Web) | Impressões, cliques, CTR, posição média, consultas e páginas | Identificar dúvidas reais e oportunidades editoriais (SEO-05); revisar títulos e descrições sem alterar o sentido do conteúdo |
+| Inspeção de URL | Rastreamento, canonical declarada/selecionada e disponibilidade da URL | Priorizar problemas de indexação entre seções, artigos e aulas |
+| Core Web Vitals | Métricas de experiência disponíveis para dispositivos móveis e computadores | Subsidiar as prioridades de desempenho da SEO-06 |
+
+Registrar data do levantamento, intervalo, total de URLs canônicas no sitemap,
+quantidade de páginas indexadas dentro desse conjunto, impressões, cliques, CTR,
+posição média, principais consultas/páginas e ações decididas. Usar a diferença
+entre URLs do sitemap e páginas indexadas como diagnóstico, não como obrigação
+de indexar todo endereço: os relatórios podem abranger URLs fora do sitemap e
+ter atrasos. Guarde os relatórios detalhados de acesso restrito fora do
+repositório público. Não interpretar ausência de dados iniciais como zero nem
+inventar uma linha de base; coletá-la após o processamento pelo Google.
+
+### Estado e critérios de conclusão
+
+Conferência de 24/12/2026: as versões publicadas de `sitemap.xml` (14 URLs
+canônicas) e `robots.txt` foram abertas no navegador e correspondem ao build
+local. No mesmo dia, o responsável confirmou a verificação da propriedade de
+domínio por registro TXT e o acesso ao painel do Search Console, ainda sem dados
+disponíveis. O responsável também confirmou o envio do sitemap no Search Console.
+A leitura pelo Google ainda não foi confirmada, não houve solicitação manual de
+indexação e as métricas ainda não foram consultadas.
+
+- [x] Confirmar que o sitemap e o robots.txt estão publicados.
+- [x] Confirmar acesso à propriedade do domínio (verificação TXT confirmada pelo responsável).
+- [x] Enviar o sitemap (confirmado pelo responsável).
+- [ ] Confirmar o processamento do sitemap pelo Google.
+- [ ] Inspecionar as URLs prioritárias e registrar eventuais problemas técnicos.
+- [ ] Registrar a linha de base de indexação e desempenho quando disponível.
+
+A configuração pode estar funcional antes de existirem dados suficientes para
+uma análise de desempenho. Enviar um sitemap ou solicitar indexação não garante
+inclusão no índice nem determinada posição na pesquisa.
+
+Referências oficiais:
+
+- [Adicionar uma propriedade](https://support.google.com/webmasters/answer/34592?hl=pt-BR)
+- [Verificar a propriedade do site](https://support.google.com/webmasters/answer/9008080?hl=pt-BR)
+- [Relatório de sitemaps](https://support.google.com/webmasters/answer/7451001?hl=pt-BR)
+- [Ferramenta de inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
+- [Como usar o Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start?hl=pt-BR)
 
 ### Regras para componentes novos
 

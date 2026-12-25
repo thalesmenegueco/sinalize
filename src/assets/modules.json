@@ -17,7 +17,7 @@
             },
             {
                 "videoId": 102,
-                "videoName": "Se apresente",
+                "videoName": "Se A      presente",
                 "description": "Aprenda a dizer seu nome e perguntar o nome de outra pessoa em Libras. Assista à videoaula e pratique com flashcards do módulo Primeiros Sinais.",
                 "flashcardId": [
                     1003,
@@ -27,7 +27,7 @@
             },
             {
                 "videoId": 103,
-                "videoName": "Pergunte + expressão facial",
+                "videoName": "Pergunte + Expressão Facial",
                 "description": "Pratique perguntas em Libras e observe o papel das expressões faciais na comunicação. Estude com videoaula e flashcards do módulo Primeiros Sinais.",
                 "flashcardId": [
                     1006,
@@ -84,7 +84,19 @@
                 "videoId": 107,
                 "videoName": "Trabalhar e Estudar",
                 "description": "Aprenda sinais e frases relacionados a trabalho e estudos em Libras. Pratique a comunicação cotidiana com videoaula e cartões de estudo.",
-                "flashcardId": [1016, 1017, 1018]
+                "flashcardId": [
+                    1016,
+                    1017,
+                    1018]
+            },
+            {
+                "videoId": 108,
+                "videoName": "Combinados e Preparativos",
+                "description": "Sinais e frases relacionados a combinar marcar algo com alguém. Lembre-se de usar os flashcards pra praticar a compreensão e o pensamento em sinais.",
+                "flashcardId": [
+                    1019,
+                    1020,
+                    1021]
             }
             
         ]

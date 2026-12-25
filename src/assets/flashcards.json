@@ -106,5 +106,23 @@
         "flashcardUrl": "flashcard-page_voce_trabalhar_estudar_esse_esse.mp4",
         "portugueseText": "Você trabalha ou estuda? (VOCÊ-TRABALHAR-ESTUDAR-ESSE-ESSE)",
         "tags": ["Vida", "Básico"]
+    },
+    {
+        "flashcardId": 1019,
+        "flashcardUrl": "flashcard-page_passear-precisa-onde.mp4",
+        "portugueseText": "Precisamos passear, onde? (PASSEAR-PRECISA-ONDE)",
+        "tags": ["Amigos", "Básico"]
+    },
+    {
+        "flashcardId": 1020,
+        "flashcardUrl": "flashcard-page_se-juntar-precisa-combinar-dia-qual.mp4",
+        "portugueseText": "A gente precisa se juntar um dia, quê dia? (REUNIR-PRECISA-COMBINAR-DIA-QUAL)",
+        "tags": ["Amigos", "Básico"]
+    },
+    {
+        "flashcardId": 1021,
+        "flashcardUrl": "flashcard-page_cozinhar-excelente-habilidade-mao-voce-certo-combinado-voce-preparar.mp4",
+        "portugueseText": "Quem que é top na cozinha, você? Combinado então, você prepara (COZINHAR-EXCELENTE-HABILIDADE-MÃO-VOCÊ-POSITIVO-COMBINADO-VOCÊ-PREPARAR)",
+        "tags": ["Amigos", "Intermediário"]
     }
 ]
