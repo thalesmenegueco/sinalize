@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Flashcard as FlashcardType } from '../../types/module';
+import { reportVideoError } from '../media/reportVideoError';
 
 interface FlashcardProps {
   flashcards: FlashcardType[];
@@ -11,6 +12,17 @@ function Flashcard({ flashcards }: FlashcardProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mode, setMode] = useState<Mode>('libras');
   const [isFlipped, setIsFlipped] = useState(false);
+  const frontActionRef = useRef<HTMLButtonElement>(null);
+  const backActionRef = useRef<HTMLButtonElement>(null);
+  const focusAfterFlip = useRef(false);
+
+  // O foco acompanha a face ativa ao virar o cartão pelo teclado ou por toque.
+  useEffect(() => {
+    if (focusAfterFlip.current) {
+      focusAfterFlip.current = false;
+      (isFlipped ? backActionRef : frontActionRef).current?.focus({ preventScroll: true });
+    }
+  }, [isFlipped]);
 
   // Se não houver flashcards, não renderiza nada
   if (!flashcards || flashcards.length === 0) {
@@ -26,11 +38,18 @@ function Flashcard({ flashcards }: FlashcardProps) {
     if ((event.target as HTMLElement).closest('.video-container')) {
       return;
     }
-    setIsFlipped(!isFlipped);
+    focusAfterFlip.current = true;
+    setIsFlipped(previous => !previous);
+  };
+
+  const handleFlipButton = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    toggleFlip(event);
   };
 
   // Função para resetar o estado de flip
   const resetFlipState = () => {
+    focusAfterFlip.current = false;
     setIsFlipped(false);
   };
 
@@ -67,11 +86,14 @@ function Flashcard({ flashcards }: FlashcardProps) {
 
   // Componentes de conteúdo
   const videoHTML = (
-    <div className="video-container w-full h-full max-h-87.5 rounded-lg overflow-hidden bg-stone-800 relative z-10">
+    <div className="video-container w-full aspect-[16/10] max-h-87.5 rounded-lg overflow-hidden bg-stone-800 relative">
       <video
         src={videoSrc}
         controls
-        className="w-full h-full"
+        playsInline
+        preload="metadata"
+        onError={reportVideoError}
+        className="block w-full h-full object-contain"
         title="Vídeo em Libras"
       >
         Seu navegador não suporta a tag de vídeo.
@@ -80,24 +102,31 @@ function Flashcard({ flashcards }: FlashcardProps) {
   );
 
   const textHTML = (
-    <div className="text-4xl text-brand-heading font-bold text-center">
+    <div className="w-full min-w-0 text-2xl sm:text-4xl leading-snug text-brand-heading font-bold text-center [overflow-wrap:anywhere]">
       {currentCard.portugueseText}
     </div>
   );
 
   return (
-    <div className="flex flex-col items-center w-full max-w-4xl mx-auto px-4 py-8">
-      <h2 className="text-brand-heading text-2xl font-bold mb-6">Cartões de Estudo! 👇</h2>
+    <section
+      aria-labelledby="study-cards-heading"
+      className="flex flex-col items-center w-full max-w-4xl mx-auto mt-8 sm:mt-10 border-t border-edge pt-5 sm:pt-6 pb-6 sm:pb-8"
+    >
+      <h3 id="study-cards-heading" className="text-ink text-lg sm:text-xl font-semibold mb-4 text-center">
+        Pratique com os cartões de estudo
+      </h3>
 
       {/* Toggle de Modos */}
-      <div className="flex flex-col items-center gap-4 mb-8 w-full max-w-150">
+      <div className="flex flex-col items-center gap-4 mb-5 sm:mb-8 w-full max-w-150">
         <div
-          className="flex items-center bg-surface p-2 rounded-full shadow-sm border border-edge-strong"
-          role="radiogroup"
+          className="grid grid-cols-2 sm:flex w-full sm:w-auto items-stretch gap-1 bg-surface p-1.5 sm:p-2 rounded-full shadow-sm border border-edge-strong"
+          role="group"
           aria-label="Modo de Estudo"
         >
           <button
-            className={`px-6 py-2 rounded-full font-semibold transition-all duration-300 ${mode === 'libras'
+            type="button"
+            aria-pressed={mode === 'libras'}
+            className={`min-h-11 min-w-0 px-2 sm:px-6 py-2 rounded-full text-sm sm:text-base leading-snug font-semibold transition-colors duration-300 ${mode === 'libras'
                 ? 'bg-brand-fill text-on-brand shadow-md'
                 : 'bg-transparent text-muted'
               }`}
@@ -106,7 +135,9 @@ function Flashcard({ flashcards }: FlashcardProps) {
             Libras na Frente
           </button>
           <button
-            className={`px-6 py-2 rounded-full font-semibold transition-all duration-300 ${mode === 'pt'
+            type="button"
+            aria-pressed={mode === 'pt'}
+            className={`min-h-11 min-w-0 px-2 sm:px-6 py-2 rounded-full text-sm sm:text-base leading-snug font-semibold transition-colors duration-300 ${mode === 'pt'
                 ? 'bg-brand-fill text-on-brand shadow-md'
                 : 'bg-transparent text-muted'
               }`}
@@ -119,18 +150,20 @@ function Flashcard({ flashcards }: FlashcardProps) {
 
       {/* Flashcard 3D */}
       <div
-        className="w-full max-w-150 h-131 cursor-pointer"
+        className="w-full max-w-150 min-w-0 cursor-pointer"
         style={{ perspective: '1000px' }}
         onClick={toggleFlip}
       >
         <div
-          className={`relative w-full h-full transition-transform duration-600 shadow-lg rounded-2xl ${isFlipped ? '[transform:rotateY(180deg)]' : ''
+          className={`relative grid grid-cols-1 w-full sm:min-h-131 transition-transform duration-600 motion-reduce:transition-none shadow-lg rounded-2xl ${isFlipped ? '[transform:rotateY(180deg)]' : ''
             }`}
           style={{ transformStyle: 'preserve-3d' }}
         >
           {/* Face Frontal */}
           <div
-            className="absolute w-full h-full bg-surface rounded-2xl flex flex-col items-center justify-center p-8 pt-4 text-center border border-edge-subtle"
+            className="col-start-1 row-start-1 min-w-0 w-full bg-surface rounded-2xl flex flex-col items-center px-3 sm:px-8 pt-4 pb-4 sm:pb-8 text-center border border-edge-subtle"
+            inert={isFlipped}
+            aria-hidden={isFlipped}
             style={{ backfaceVisibility: 'hidden' }}
           >
             {/* Tags */}
@@ -146,26 +179,28 @@ function Flashcard({ flashcards }: FlashcardProps) {
             </div>
 
             {/* Conteúdo baseado no modo */}
-            <div className="flex-1 min-h-0 flex items-center justify-center w-full">
+            <div className="flex-1 min-w-0 flex items-center justify-center w-full">
               {mode === 'libras' ? videoHTML : textHTML}
             </div>
 
             {/* Prompt */}
-            <div className="mt-6 text-lg text-muted font-medium">
+            <div className="mt-4 sm:mt-6 text-base sm:text-lg text-muted font-medium">
               {mode === 'libras'
                 ? '🤔💭 Pare e Pense: como seria em português?'
                 : '🤔💭 Pare e Pense: como seria em Libras?'}
             </div>
 
             {/* Botão de Resposta */}
-            <button className="mt-4 bg-amber-accent text-on-amber px-8 py-2 rounded-full text-base shadow-md hover:font-bold transition-colors">
+            <button ref={frontActionRef} onClick={handleFlipButton} type="button" className="mt-3 sm:mt-4 w-full sm:w-auto min-h-11 bg-amber-accent text-on-amber px-3 sm:px-8 py-2 rounded-full text-base shadow-md hover:font-bold transition-colors">
               Clique para ver a Resposta
             </button>
           </div>
 
           {/* Face Traseira */}
           <div
-            className="absolute w-full h-full bg-brand-soft rounded-2xl flex flex-col items-center justify-center p-8 text-center border border-edge-subtle z-0"
+            className="col-start-1 row-start-1 min-w-0 w-full bg-brand-soft rounded-2xl flex flex-col items-center justify-center px-3 sm:px-8 py-4 sm:py-8 text-center border border-edge-subtle"
+            inert={!isFlipped}
+            aria-hidden={!isFlipped}
             style={{
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)'
@@ -174,28 +209,33 @@ function Flashcard({ flashcards }: FlashcardProps) {
             <div className="mb-4 text-base text-muted">
               Seria algo parecido com isso:
             </div>
-            <div className="grow flex items-center justify-center w-full">
+            <div className="flex-1 min-w-0 flex items-center justify-center w-full">
               {mode === 'libras' ? textHTML : videoHTML}
             </div>
+            <button ref={backActionRef} onClick={handleFlipButton} type="button" className="mt-3 sm:mt-4 min-h-11 px-4 py-2 rounded-full border border-brand text-brand font-semibold hover:bg-surface transition-colors">
+              Voltar à pergunta
+            </button>
           </div>
         </div>
       </div>
 
       {/* Controles de Navegação */}
       <div className="flex flex-col items-center gap-4 mt-6 w-full max-w-150">
-        <div className="flex justify-between items-center w-full">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:flex sm:justify-between items-center gap-2 sm:gap-4 w-full">
           <button
-            className="bg-surface text-brand border-2 border-brand px-3 py-3 rounded-lg font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            type="button"
+            className="bg-surface text-brand border-2 border-brand min-h-11 min-w-0 px-2 sm:px-3 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={prevCard}
             disabled={currentIndex === 0}
           >
             Cartão Anterior
           </button>
-          <span className="text-muted font-medium">
+          <span className="text-muted font-medium text-sm sm:text-base tabular-nums text-center" aria-live="polite" aria-label={`Cartão ${currentIndex + 1} de ${flashcards.length}`}>
             {currentIndex + 1}/{flashcards.length}
           </span>
           <button
-            className="bg-surface text-brand border-2 border-brand px-3 py-3 rounded-lg font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            type="button"
+            className="bg-surface text-brand border-2 border-brand min-h-11 min-w-0 px-2 sm:px-3 py-2 sm:py-3 rounded-lg text-sm sm:text-base font-bold hover:bg-brand-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={nextCard}
             disabled={currentIndex === flashcards.length - 1}
           >
@@ -203,7 +243,7 @@ function Flashcard({ flashcards }: FlashcardProps) {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -4,6 +4,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import { paths, legacyPaths } from './routes/paths';
 import { LegacyArticleRedirect, LegacyPageRedirect, LessonRoute } from './routes/LegacyRedirects';
 import SeoMetadata from './seo/SeoMetadata';
+import RouteScroll from './routes/RouteScroll';
 
 // Importando as páginas
 import HomePage from './pages/home-page.tsx'
@@ -18,6 +19,7 @@ function App() {
   return (
     <ThemeProvider>
       <SeoMetadata />
+      <RouteScroll />
       <main>
         <Routes>
           <Route path={paths.home} element={<HomePage />} />

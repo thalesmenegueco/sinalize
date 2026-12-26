@@ -1,0 +1,172 @@
+# Responsividade e acessibilidade da interface
+
+## Diretriz mobile-first
+
+Abordagem validada em 25/12/2026: projetar primeiro para celulares, ampliando a
+interface em telas maiores sem perder a identidade visual do Sinalize. Em uma
+plataforma de Libras, a área útil dos vídeos e a visibilidade completa dos sinais
+são especialmente importantes.
+
+- Priorizar conteúdo e mídia, com margens proporcionais à largura disponível.
+- Evitar alturas e larguras rígidas que possam cortar textos ou controles.
+- Preservar a proporção dos vídeos e evitar recortes de sinais.
+- Dar destaque ao conteúdo principal e distinguir as atividades complementares
+  por espaçamento, peso tipográfico e níveis de títulos coerentes.
+- Manter controles principais com pelo menos 44 px de altura e espaço entre eles.
+- Permitir quebra de texto e tags, sem rolagem horizontal da página.
+- Preservar os temas e a interação por teclado; respeitar redução de movimento.
+
+## Plano de implementação
+
+| Tarefa | Escopo | Prioridade | Estado |
+| --- | --- | --- | --- |
+| RESP-01 | Flashcards: dimensões, tipografia e controles | Alta | Implementada e aprovada pelo usuário |
+| RESP-02 | Cards e vídeos dos cursos | Alta | Implementada e aprovada; refinamento de hierarquia aguardando validação |
+| RESP-03 | Busca do dicionário | Alta | Pendente |
+| RESP-04 | Margens, tabelas e links dos artigos | Média | Pendente |
+| RESP-05 | Modais de vídeo em orientação horizontal | Média | Pendente |
+| RESP-06 | Espaçamento, tipografia e alvos de toque gerais | Média | Pendente |
+
+## RESP-01 — Flashcards
+
+O componente `src/shared/flashcard/Flashcard.tsx` usa uma grade com as duas faces
+na mesma célula. Ambas participam do cálculo da altura, evitando recortes e saltos
+ao virar um cartão. A altura depende do conteúdo, com mínimo de 524 px a partir do
+breakpoint `sm` (640 px) para manter a apresentação em telas maiores.
+
+- A margem horizontal duplicada foi removida; o cartão usa 12 px de padding
+  interno em celulares e mantém 32 px em telas maiores.
+- Tags quebram em múltiplas linhas e têm 12 px de espaço abaixo.
+- O vídeo ocupa a largura útil, em uma área proporcional 16:10, com
+  `object-contain` e `playsInline` (sem recortar a mídia).
+- Texto de resposta usa 24 px em celulares, 36 px em telas maiores, quebra de
+  palavras longas e altura livre.
+- Alternância de idioma, resposta e navegação têm altura mínima de 44 px;
+  a face oculta é `inert`, e o foco acompanha a mudança de face. O verso tem um
+  botão explícito de retorno. A animação 3D é preservada, sem transição quando o
+  usuário prefere movimento reduzido.
+
+Em um viewport de 360 px, com o `PageContent` atual, a largura útil esperada do
+vídeo sobe de aproximadamente 230 px para 302 px. O cálculo é estrutural, não uma
+medição visual em navegador.
+
+## RESP-02 — Cards e vídeos dos cursos
+
+O componente `src/shared/module-index/ModuleDetails.tsx` passa a ser o card de
+módulo tanto em `/cursos` quanto ao final de uma aula. O layout de navegação das
+demais páginas permanece inalterado.
+
+- Cards em uma coluna, com largura fluida, limite de 768 px e espaçamento interno
+  de 12 px no celular e 24 px a partir de 640 px. Cabeçalho compacto com ícone,
+  badge no fluxo do documento, título e duração, sem margens negativas.
+- O novo componente `src/shared/course-video/CourseVideo.tsx` é compartilhado
+  entre os vídeos introdutórios e as videoaulas. Reserva uma área 16:9, usa
+  `object-contain` e reprodução inline, com controles nativos; não recorta
+  os sinais e não depende de largura fixa. A videoaula tem limite de 896 px
+  para evitar que ocupe toda a largura em monitores grandes.
+- Cada aula tem um link visível de largura útil do card, com altura mínima de
+  44 px, texto que pode quebrar e 8 px de separação. Ao estudar, a aula atual
+  é destacada visualmente, rotulada e identificada por `aria-current="page"`.
+- As URLs das aulas, a ordem do conteúdo, os temas e o comportamento dos
+  flashcards foram preservados. Os modais explicativos ficam para RESP-05.
+
+Validação automatizada: `npm run build`, `npm run check:ssg` e `npm run lint`.
+O teste SSG verifica os dois cards de cursos e todas as oito aulas, incluindo
+URLs, estado atual, classes de largura e espaçamento, proporção, controles, reprodução
+inline e área mínima de toque. A validação geométrica em navegador permanece
+pendente, pois o ambiente de execução bloqueou a inicialização dos navegadores Chrome e Firefox e a
+abertura da porta do servidor de preview.
+
+Para validar visualmente, abrir `/cursos` e
+`/aulas?modulo=1&video=104` (título de aula longo), além de
+`/aulas?modulo=2&video=108`:
+
+- [ ] Cards em uma coluna, com largura uniforme, sem rolagem horizontal.
+- [ ] Vídeos sem cortes ou extravasamento; controles nativos em toque e
+  reprodução inline, inclusive na orientação horizontal.
+- [ ] Links de aula legíveis e fáceis de tocar, inclusive quando quebram linha.
+- [ ] Destinos corretos e identificação da aula atual ao final da videoaula.
+- [ ] Temas claro e escuro, navegação por teclado e convivência com VLibras.
+
+### Refinamento — Hierarquia da videoaula e da prática
+
+Após a aprovação visual dos cards e vídeos dos cursos pelo usuário, foi
+identificada uma oportunidade de melhorar a separação entre a videoaula e os
+flashcards em `/aulas`. O refinamento de espaçamento e tipografia, relacionado
+também à RESP-06, foi antecipado para este ponto do plano.
+
+- O título da aula permanece em destaque (24 px no celular, 30 px em telas
+  maiores, negrito e cor da marca).
+- A atividade ganha uma seção própria, identificada pelo título de nível
+  `h3` “Pratique com os cartões de estudo”, em 18/20 px, semibold e cor de
+  texto neutra. Comunica a ação sem competir com o título da aula.
+- Entre o vídeo e a atividade, uma linha divisória no tema ativo e margens
+  de 32/40 px acima e padding de 20/24 px abaixo da linha criam uma transição
+  visual perceptível, sem modificar a mídia ou a interação dos cartões.
+
+O teste SSG verifica a separação, a ordem das seções e a hierarquia dos
+títulos em todas as aulas. Validar visualmente o espaçamento em celulares e
+tablets nos dois temas, em particular em `/aulas?modulo=2&video=108`.
+
+### Carregamento de vídeos
+
+Durante a RESP-02, a aula 108 e o primeiro flashcard apresentaram falhas de
+reprodução incorporada no Firefox. O usuário confirmou que as versões
+reorganizadas com FFmpeg, publicadas sob novas chaves, funcionaram. Ao voltar
+à chave 108.mp4, o erro reapareceu; a aula mantém o ID público 108 e usa o
+arquivo 401.mp4 pela propriedade opcional `videoFilename`.
+O diagnóstico completo, as evidências, as limitações da conclusão e o procedimento
+preventivo estão no [guia de preparação e diagnóstico de vídeos](VIDEOS.md).
+
+Permanecem as medidas preventivas implementadas durante a investigação:
+
+- Videoaulas mantêm autoplay, controles e `preload="metadata"`.
+- Flashcards declaram `preload="metadata"`.
+- A introdução do módulo no final da aula começa com `preload="none"`.
+  Próxima da área visível (120 px), a introdução passa a usar metadados via
+  `IntersectionObserver`; em `/cursos`, mantém o comportamento anterior.
+- `src/shared/media/reportVideoError.ts` registra falhas de mídia no console
+  local, sem enviar dados a terceiros.
+
+Essas mudanças ajudam a controlar o pré-carregamento e diagnosticar falhas,
+mas não foram suficientes para resolver o incidente. Os testes SSG conferem
+a estrutura e os atributos dos players; a validação real da reprodução precisa
+acontecer no navegador.
+
+## Checklist de validação visual
+
+Conferir em ambos os temas, com larguras de 320, 360, 390, 430, 768, 820, 1024 e
+1440 px, incluindo celulares/tablets em orientação horizontal. Usar também zoom
+ou tamanho de texto ampliado.
+
+Para os flashcards, abrir `/aulas?modulo=1&video=102` (três tags em um cartão) e
+`/aulas?modulo=2&video=108` (frases longas no módulo de conversa):
+
+- [ ] Sem rolagem horizontal, corte de texto, sobreposição de tags ou controles.
+- [ ] Vídeo integralmente visível, controles nativos utilizáveis em toque e
+  reprodução inline em dispositivos móveis.
+- [ ] Alternar Libras na Frente e Português na Frente, revelar e retornar à
+  pergunta; as duas faces devem manter a mesma altura a cada cartão.
+- [ ] Verificar a frase mais longa, avançar e voltar, inclusive nos limites da
+  lista; todos os botões devem continuar legíveis e acessíveis.
+- [ ] Navegar com Tab, Enter e Espaço; apenas a face ativa recebe foco, e a
+  preferência por movimento reduzido elimina a transição de giro.
+- [ ] Conferir os modos claro/escuro e a convivência com o widget VLibras.
+
+O `npm run check:ssg` verifica a estrutura inicial dos flashcards nas aulas
+pré-renderizadas (faces, estado acessível, controles e reprodução inline).
+Ele não substitui a validação geométrica e interativa em navegador.
+
+## Posição de rolagem durante a navegação
+
+Ao acessar outra página por um link interno, iniciar no topo, tanto em celulares
+quanto em tablets e desktops. Ao navegar para uma âncora, respeitar o destino do
+link. Voltar/avançar no histórico deve recuperar a posição registrada na entrada
+visitada (se não houver registro, manter a restauração nativa do navegador).
+A hidratação inicial e alterações de estado dentro da mesma rota não devem
+reiniciar a rolagem.
+
+Implementação central em `src/routes/RouteScroll.tsx`, com testes de decisão em
+`scripts/check-ssg.mjs`. Conferir no navegador acessando o dicionário, cursos,
+artigos e Pura Libras a partir da parte inferior da home, voltando pelo histórico
+e avançando novamente.

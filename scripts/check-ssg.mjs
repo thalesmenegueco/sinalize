@@ -74,7 +74,7 @@ const assertPage = (file, url, expected) => {
 };
 
 assertPage('index.html', '/', 'Aprenda Libras na Prática');
-assertPage('cursos.html', '/cursos', 'Primeiros Sinais');
+const coursesPage = assertPage('cursos.html', '/cursos', 'Primeiros Sinais');
 assertPage('dicionario.html', '/dicionario', 'Qual palavra você quer aprender a sinalizar?');
 assertPage('pura-libras.html', '/pura-libras', 'Biblioteca de vídeos curados em Libras');
 const articleList = assertPage('artigos.html', '/artigos', 'Por onde começar a aprender Libras?');
@@ -87,15 +87,102 @@ for (const url of articleUrls) {
 }
 
 const modules = JSON.parse(readFileSync('src/assets/modules.json', 'utf8'));
+// RESP-02: verifica a estrutura responsiva dos cards e players, os
+// destinos reais das aulas e a identificação acessível da aula atual.
+const parseAttributes = tag => Object.fromEntries(
+    [...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, unescapeHtml(value)]),
+);
+const hasClasses = (attributes, classes, context) => {
+    const tokens = (attributes.class ?? '').split(/\s+/);
+    for (const token of classes) assert.ok(tokens.includes(token), `Classe ausente (${token}): ${context}`);
+};
+const coursePlayers = html => [...html.matchAll(/<div\b([^>]*\bclass="course-video[^"]*"[^>]*)>\s*<video\b([^>]*)>/g)]
+    .map(([, wrapper, player]) => ({ wrapper: parseAttributes(wrapper), player: parseAttributes(player) }));
+const assertCoursePlayer = ({ wrapper, player }, src, autoplay, context, preload = 'metadata') => {
+    assert.equal(player.src, src, `Origem de vídeo incorreta: ${context}`);
+    assert.ok(player.title?.trim(), `Título do vídeo ausente: ${context}`);
+    assert.ok('controls' in player && 'playsInline' in player, `Controles ou reprodução inline ausentes: ${context}`);
+    assert.equal('autoPlay' in player, autoplay, `Autoplay inesperado: ${context}`);
+    assert.equal(player.preload, preload, `Pré-carregamento incorreto: ${context}`);
+    hasClasses(wrapper, ['w-full', 'min-w-0', 'aspect-video'], context);
+    hasClasses(player, ['w-full', 'h-full', 'object-contain'], context);
+};
+const moduleCards = html => [...html.matchAll(/<article\b([^>]*\bclass="module-card[^"]*"[^>]*)>([\s\S]*?)<\/article>/g)];
+const assertModuleCard = (match, module, currentVideoId) => {
+    const [, attributes, body] = match;
+    hasClasses(parseAttributes(attributes), ['w-full', 'max-w-3xl', 'min-w-0', 'p-3', 'sm:p-6'], module.title);
+    assert.ok(body.includes(module.title), `Título do módulo ausente: ${module.title}`);
+    const players = coursePlayers(body);
+    assert.equal(players.length, 1);
+    assertCoursePlayer(players[0], module.videoUrl, false, module.title, currentVideoId === undefined ? 'metadata' : 'none');
+    const links = [...body.matchAll(/<a\b([^>]*)>/g)].map(([, tag]) => parseAttributes(tag));
+    assert.deepEqual(links.map(link => link.href), module.classes.map(lesson =>
+        `/aulas?modulo=${module.id}&video=${lesson.videoId}`));
+    for (const [index, link] of links.entries()) {
+        hasClasses(link, ['min-h-11', 'min-w-0', 'flex'], link.href);
+        assert.equal(link['aria-current'], module.classes[index].videoId === currentVideoId ? 'page' : undefined);
+    }
+};
+const cards = moduleCards(coursesPage);
+assert.equal(cards.length, modules.length, 'Cards dos cursos ausentes');
+for (const [index, module] of modules.entries()) assertModuleCard(cards[index], module);
+assert.equal(coursePlayers(coursesPage).length, modules.length);
+
+const flashcards = JSON.parse(readFileSync('src/assets/flashcards.json', 'utf8'));
 const lessons = modules.flatMap(module => module.classes.map(lesson => ({
     moduleId: module.id, ...lesson,
 })));
 for (const lesson of lessons) {
     const url = `/aulas?modulo=${lesson.moduleId}&video=${lesson.videoId}`;
     const html = assertPage(`_ssg/aulas/${lesson.moduleId}/${lesson.videoId}.html`, url, lesson.videoName);
-    assert.ok(html.includes(`classes_videos/${lesson.videoId}.mp4`), `Vídeo incorreto: ${url}`);
-    assert.ok(html.includes('Cartões de Estudo'), `Flashcards ausentes: ${url}`);
+    const videoFilename = lesson.videoFilename ?? `${lesson.videoId}.mp4`;
+    const lessonSrc = `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/${encodeURIComponent(videoFilename)}`;
+    assert.ok(html.includes(lessonSrc), `Vídeo incorreto: ${url}`);
+    // A atividade é uma seção subordinada à videoaula, não um título concorrente.
+    const studySection = html.match(/<section\b([^>]*aria-labelledby="study-cards-heading"[^>]*)>/);
+    assert.ok(studySection, `Seção dos cartões ausente: ${url}`);
+    hasClasses(parseAttributes(studySection[1]), ['mt-8', 'sm:mt-10', 'border-t', 'border-edge', 'pt-5', 'sm:pt-6'], url);
+    const studyHeading = html.match(/<h3\b([^>]*id="study-cards-heading"[^>]*)>([^<]+)<\/h3>/);
+    assert.ok(studyHeading && studyHeading[2].includes('cartões de estudo'), `Título da prática ausente: ${url}`);
+    hasClasses(parseAttributes(studyHeading[1]), ['text-lg', 'sm:text-xl', 'font-semibold', 'text-ink'], url);
+    const lessonSection = html.match(/<section\b[^>]*aria-label="Videoaula"[^>]*>\s*<h2\b([^>]*)>/);
+    assert.ok(lessonSection && lessonSection.index < studySection.index, `A videoaula deve preceder a prática: ${url}`);
+    hasClasses(parseAttributes(lessonSection[1]), ['text-2xl', 'sm:text-3xl', 'font-bold', 'text-brand-heading'], url);
+    const lessonPlayers = coursePlayers(html);
+    assert.equal(lessonPlayers.length, 2, `Videoaula e introdução esperadas: ${url}`);
+    assertCoursePlayer(lessonPlayers[0], lessonSrc, true, url);
+    const currentModule = moduleCards(html);
+    assert.equal(currentModule.length, 1, `Módulo atual ausente: ${url}`);
+    assertModuleCard(currentModule[0], modules.find(module => module.id === lesson.moduleId), lesson.videoId);
+
+    // RESP-01: a face inicial é acessível, a outra não recebe foco enquanto oculta,
+    // e os controles e a reprodução inline continuam presentes no HTML estático.
+    const faces = [...html.matchAll(/<div\b[^>]*style="backface-visibility:hidden[^" ]*"[^>]*>/g)].map(match => match[0]);
+    assert.equal(faces.length, 2, `Faces do flashcard ausentes: ${url}`);
+    assert.ok(faces[0].includes('aria-hidden="false"') && !/\binert=/.test(faces[0]), `Frente inacessível: ${url}`);
+    assert.ok(faces[1].includes('aria-hidden="true"') && faces[1].includes('inert=""'), `Verso oculto ainda interativo: ${url}`);
+    const video = html.match(/<video\b[^>]*title="Vídeo em Libras"[^>]*>/i)?.[0];
+    assert.ok(video && /\bcontrols=""/i.test(video) && /\bplaysinline=""/i.test(video), `Vídeo do flashcard sem controles ou reprodução inline: ${url}`);
+    assert.equal(parseAttributes(video).preload, 'metadata', `Flashcard sem limite de pré-carregamento: ${url}`);
+    // O cartão é identificado pelo seu ID, mas sua chave de mídia pode mudar.
+    const firstCard = flashcards.find(card => lesson.flashcardId.includes(card.flashcardId));
+    assert.ok(firstCard, `Primeiro flashcard não cadastrado: ${url}`);
+    assert.equal(parseAttributes(video).src, `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/flashcard-page/${firstCard.flashcardUrl}`,
+        `Arquivo do primeiro flashcard incorreto: ${url}`);
+    const buttons = [...html.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)];
+    const findButton = label => buttons.find(match => match[2] === label)?.[1] ?? '';
+    for (const label of ['Libras na Frente', 'Português na Frente', 'Clique para ver a Resposta', 'Voltar à pergunta', 'Cartão Anterior', 'Próximo Cartão']) {
+        assert.ok(findButton(label).includes('min-h-11'), `Controle ausente ou sem altura mínima de toque (${label}): ${url}`);
+    }
+    assert.ok(findButton('Libras na Frente').includes('aria-pressed="true"'), `Modo inicial incorreto: ${url}`);
+    assert.ok(findButton('Português na Frente').includes('aria-pressed="false"'), `Modo alternativo incorreto: ${url}`);
+    assert.ok(findButton('Cartão Anterior').includes('disabled=""'), `Navegação anterior habilitada no primeiro cartão: ${url}`);
 }
+// A mídia foi substituída na aula 108, mas a identidade pública deve permanecer.
+const replacementLesson = lessons.find(lesson => lesson.moduleId === 2 && lesson.videoId === 108);
+assert.ok(replacementLesson, 'O identificador público da aula 108 deve ser preservado');
+assert.ok(!lessons.some(lesson => lesson.moduleId === 2 && lesson.videoId === 401), 'O arquivo 401.mp4 não é uma nova aula');
+assert.ok(!existsSync(join(dist, '_ssg/aulas/2/401.html')), 'Não publicar uma aula experimental para o arquivo 401.mp4');
 assert.ok(read('404.html').includes('Página não encontrada'), 'Página 404 estática ausente');
 assert.ok(read('_spa.html').includes('<div id="root"></div>'), 'Fallback deve ter o root vazio');
 const errorTags = parseHead(read('404.html'));
@@ -137,6 +224,24 @@ const seoServer = await createServer({
 try {
     const { getPageMetadata, getSeoTags, publicPages } = await seoServer.ssrLoadModule('/src/seo/metadata.ts');
     const { syncSeoHead } = await seoServer.ssrLoadModule('/src/seo/syncHead.ts');
+    const { getScrollTarget } = await seoServer.ssrLoadModule('/src/routes/scrollTarget.ts');
+
+    // A navegação interna deve iniciar no topo, sem apagar a posição quando
+    // voltamos/avançamos no histórico nem interferir com a hidratação inicial.
+    const homePosition = { left: 0, top: 860 };
+    const dictionaryPosition = { left: 0, top: 240 };
+    const top = { kind: 'position', position: { left: 0, top: 0 } };
+    assert.deepEqual(getScrollTarget(null, 'home', 'POP', ''), { kind: 'preserve' });
+    assert.deepEqual(getScrollTarget('home', 'home', 'POP', ''), { kind: 'preserve' });
+    assert.deepEqual(getScrollTarget('home', 'dictionary', 'PUSH', ''), top);
+    assert.deepEqual(getScrollTarget('legacy', 'courses', 'REPLACE', ''), top);
+    assert.deepEqual(getScrollTarget('lesson-101', 'lesson-102', 'PUSH', ''), top);
+    assert.deepEqual(getScrollTarget('dictionary', 'home', 'POP', '', homePosition), { kind: 'position', position: homePosition });
+    assert.deepEqual(getScrollTarget('home', 'dictionary', 'POP', '', dictionaryPosition), { kind: 'position', position: dictionaryPosition });
+    assert.deepEqual(getScrollTarget('home', 'unknown', 'POP', ''), { kind: 'preserve' });
+    assert.deepEqual(getScrollTarget('home', 'article', 'PUSH', '#pr%C3%A1tica'), { kind: 'anchor', id: 'prática' });
+    assert.deepEqual(getScrollTarget('home', 'article', 'PUSH', '#%'), { kind: 'anchor', id: '%' });
+
     const resolveTags = url => {
         const { pathname, search } = new URL(url, 'https://sinalize.org');
         return getSeoTags(getPageMetadata(pathname, search));
@@ -238,4 +343,4 @@ assert.equal(mapRequest('/sitemap.xml'), '/sitemap.xml');
 assert.equal(mapRequest('/robots.txt'), '/robots.txt');
 assert.ok(!deployment.rewrites.some(rule => rule.source === '/(.*)'), 'Não reescrever páginas públicas para a home');
 
-console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap e robots.txt verificados.`);
+console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt e estrutura responsiva dos cursos/flashcards verificados.`);

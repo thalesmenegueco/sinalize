@@ -34,6 +34,8 @@ Este site é para todos que quiserem estar prontos para uma conversa básica com
 
 A acessibilidade é parte central: o site inclui o widget **VLibras** (gov.br) em todas as páginas, além de textos alternativos, `aria-labels` e navegação por teclado.
 
+O desenvolvimento visual segue a abordagem **mobile-first**, priorizando a legibilidade e a área de vídeo em telas pequenas antes de ampliar o layout para tablets e desktops. Consulte [Responsividade](docs/RESPONSIVIDADE.md) para o plano de melhorias e os critérios de validação.
+
 ## Captura de tela
 
 ![Home do Sinalize!: título "Aprenda Libras na Prática" e os cards de navegação para Cursos, Dicionário, Artigos e Pura Libras](assets/screenshots/home.jpg)
@@ -103,7 +105,7 @@ O "CMS" do site são arquivos JSON em `src/assets/` e arquivos Markdown em `src/
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
-| `src/assets/modules.json` | Módulos e aulas: título, descrição, vídeo de introdução e lista de aulas (`videoId`, `videoName`, `description` específica da aula e `flashcardId`s). |
+| `src/assets/modules.json` | Módulos e aulas: título, descrição, vídeo de introdução e lista de aulas (`videoId` estável, `videoFilename` opcional, `videoName`, `description` específica da aula e `flashcardId`s). |
 | `src/assets/flashcards.json` | Cartões de estudo: texto em português, arquivo de vídeo em Libras e tags. |
 | `src/assets/curated_videos.json` | Vídeos da seção Pura Libras: título, URL, thumbnail, duração e tags. |
 | `src/assets/videos_map.json` | Mapa palavra → ID do vídeo do dicionário (5.400+ palavras). |
@@ -112,7 +114,9 @@ O "CMS" do site são arquivos JSON em `src/assets/` e arquivos Markdown em `src/
 
 Antes de produzir ou revisar artigos, consulte a [Diretriz editorial de artigos](docs/EDITORIAL_ARTIGOS.md), que reúne o princípio editorial, os públicos, os pilares e os critérios de qualidade do Sinalize.
 
-**Vídeos:** ficam no bucket público do Cloudflare R2 `pub-53c058da4b9543a8b580f5adffb6a867.r2.dev`, nas pastas `module-intro_videos/` (intro dos módulos), `classes_videos/` (aulas, por `videoId`), `flashcard-page/` (flashcards), `sinalize-public-project/` (dicionário) e `how-to_videos/` (tutoriais "como usar").
+**Vídeos:** ficam no bucket público do Cloudflare R2 `pub-53c058da4b9543a8b580f5adffb6a867.r2.dev`, nas pastas `module-intro_videos/` (intro dos módulos), `classes_videos/` (aulas, por `videoFilename` quando informado, senão `<videoId>.mp4`), `flashcard-page/` (flashcards), `sinalize-public-project/` (dicionário) e `how-to_videos/` (tutoriais "como usar").
+
+Antes de publicar ou substituir vídeos, consulte o [Guia de preparação, publicação e diagnóstico de vídeos](docs/VIDEOS.md), com o procedimento FFmpeg validado, checklist de reprodução e registro do incidente na aula 108.
 
 ## Deploy
 
@@ -129,7 +133,7 @@ Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, 
 ### Convenção de URLs
 
 - As rotas públicas são em português, sem acentos, em minúsculas e com hífens entre palavras: `/cursos`, `/dicionario`, `/artigos`, `/pura-libras`.
-- Aulas usam `/aulas?modulo=1&video=101`; os identificadores dos módulos e vídeos continuam sendo os mesmos do JSON.
+- Aulas usam `/aulas?modulo=1&video=101`; os identificadores dos módulos e aulas continuam sendo os mesmos do JSON. Trocar o arquivo de mídia pelo campo opcional `videoFilename` não modifica a URL pública da aula.
 - Cada artigo tem um slug explícito e único em `src/articles/catalog.ts` (ex.: `/artigos/por-onde-comecar-a-aprender-libras`). O slug deve permanecer estável ao editar o título ou renomear o arquivo Markdown.
 - Para links internos no React, usar `src/routes/paths.ts`; em Markdown, usar os caminhos relativos ao domínio (iniciados por `/`).
 - Links antigos permanecem compatíveis: rotas estáticas são redirecionadas também no React Router, e os links `/classes?moduleId=...&videoId=...` e `/article?name=...` são convertidos para os novos endereços no cliente, sem criar entradas intermediárias no histórico.

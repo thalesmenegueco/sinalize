@@ -7,6 +7,8 @@ export interface ClassModule {
   durationInMinutes: number;
   classes: {
     videoId: number;
+    // ID público da aula não precisa coincidir com o nome do arquivo no R2.
+    videoFilename?: string;
     videoName: string;
     description: string;
     flashcardId: number[];

@@ -2,8 +2,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useModuleById } from '../hooks/useClassModule';
 import { useFlashcardsByIds } from '../hooks/useFlashcards';
 import Flashcard from '../shared/flashcard/Flashcard';
-import { ModuleDetails } from '../shared/module-index/ModuleDetails.tsx';
-import NavCard from '../shared/nav-card/NavCard.tsx';
+import { ModuleDetails } from '../shared/module-index/ModuleDetails';
+import CourseVideo from '../shared/course-video/CourseVideo';
 
 function ClassStudy() {
     const [searchParams] = useSearchParams();
@@ -11,20 +11,13 @@ function ClassStudy() {
     // Parâmetros públicos em português: /aulas?modulo=1&video=101.
     const moduleId = Number(searchParams.get('modulo'));
     const videoId = Number(searchParams.get('video'));
-
-    {/*"https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/" + courseClass.videoId + ".mp4"
-        target="_blank"
-        rel="noopener
-        noreferrer"
-    */}
-
-    // Chamada limpa e encapsulada
     const moduleData = useModuleById(moduleId);
-
 
     const classesArray = moduleData?.classes ?? [];
     const classInfo = classesArray.find(item => item.videoId === videoId);
-    const videoSrc = `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/${videoId}.mp4`;
+    // Preserva a URL pública da aula mesmo quando substituímos o arquivo no R2.
+    const videoFilename = classInfo?.videoFilename ?? `${videoId}.mp4`;
+    const videoSrc = `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/${encodeURIComponent(videoFilename)}`;
 
     // Busca os flashcards associados a esta aula
     const flashcardIds = classInfo?.flashcardId ?? [];
@@ -32,35 +25,21 @@ function ClassStudy() {
 
     return (
         <>
-            <h2 className='text-brand-heading text-3xl font-bold mb-6'>{classInfo?.videoName ?? "Aula Extra"}</h2>
-            <div className="video-wrapper">
-                <video
-                    src={videoSrc}
-                    title={classInfo?.videoName ?? "Vídeo sem título"}
-                    controls // Adiciona play, pause, volume, tela cheia nativos
-                    autoPlay // Começa a tocar automaticamente ao abrir o modal
-                    playsInline // Evita que o vídeo abra em tela cheia automaticamente no iOS
-                    className="video-element"
-                >
-                    Seu navegador não suporta a tag de vídeo.
-                </video>
-            </div>
+            <section className="w-full max-w-4xl min-w-0" aria-label="Videoaula">
+                <h2 className="text-brand-heading text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-center [overflow-wrap:anywhere]">
+                    {classInfo?.videoName ?? "Aula Extra"}
+                </h2>
+                <CourseVideo src={videoSrc} title={classInfo?.videoName ?? "Vídeo sem título"} autoPlay />
+            </section>
 
             {/* Flashcards Component */}
             {flashcardData && flashcardData.length > 0 && (
                 <Flashcard flashcards={flashcardData} />
             )}
 
-            <div className="my-6 h-px bg-edge" />
+            <div className="w-full max-w-3xl my-6 h-px bg-edge" />
 
-            {
-                <NavCard
-                    badgeText={'Módulo atual'}
-                    icon="📝"
-                >
-                    <ModuleDetails moduleId={moduleId} />
-                </NavCard>
-            }
+            <ModuleDetails moduleId={moduleId} badgeText="Módulo atual" icon="📝" currentVideoId={videoId} />
         </>
     )
 }
