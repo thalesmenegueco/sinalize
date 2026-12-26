@@ -13,6 +13,7 @@ import CoursesPage from './pages/courses-page.tsx'
 import ArticlesPage from './pages/articles-page.tsx'
 import ReadArticle from './articles/components/ReadArticle.tsx';
 import PuraLibrasPage from './pages/puralibras-page.tsx';
+import AboutPage from './pages/about-page.tsx';
 
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
           <Route path={paths.articles} element={<ArticlesPage />} />
           <Route path={`${paths.articles}/:slug`} element={<ReadArticle />} />
           <Route path={paths.puraLibras} element={<PuraLibrasPage />} />
+          <Route path={paths.about} element={<AboutPage />} />
           {/* Compatibilidade com links anteriores à migração das URLs. */}
           {(Object.keys(legacyPaths) as (keyof typeof legacyPaths)[]).map(path => (
             <Route key={path} path={path} element={<LegacyPageRedirect path={path} />} />

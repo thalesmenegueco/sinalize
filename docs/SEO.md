@@ -20,7 +20,7 @@ publicado ainda precisam ser obtidas no Search Console.
 | SEO-01 | Títulos e descrições por página, canonicals, Open Graph e metadados | Implementada localmente; testes automatizados concluídos, validação em navegador e deploy pendente |
 | SEO-03 | Sitemap XML automático e robots.txt | Implementada; testes automatizados concluídos, sitemap e robots.txt publicados e conferidos em 24/12/2026; validação HTTP detalhada das rotas pendente |
 | SEO-04 | Configurar Search Console e acompanhar indexação e consultas | Configuração inicial concluída em 24/12/2026 (propriedade verificada por TXT e sitemap enviado, confirmados pelo responsável); processamento, inspeção de URLs e acompanhamento inicial pendentes |
-| SEO-05 | Revisão editorial, autoria, fontes, links internos e agrupamentos temáticos | Pendente |
+| SEO-05 | Otimização da arquitetura do conhecimento: qualidade editorial, aulas, conexões e agrupamentos temáticos | Plano subdividido e aprovado em 26/12/2026; SEO-05A implementada localmente (validação em navegador e revisão de procedência/validação linguística pendentes) |
 | SEO-06 | Medir e otimizar desempenho; metadados e dados estruturados de vídeo | Pendente |
 | SEO-07 | Avaliar páginas individuais do dicionário | Pendente; começar por um conjunto pequeno de verbetes validados |
 
@@ -28,8 +28,9 @@ A pré-renderização foi antecipada por ser a prioridade aprovada e porque forn
 a base para metadados no HTML de cada página. Não publicar páginas pouco úteis ou
 milhares de verbetes automaticamente. Preservar as atribuições e os direitos de
 uso dos vídeos e validar linguisticamente os conteúdos com pessoas qualificadas.
-Antes de ampliar a divulgação, revisar os percentuais sem fontes específicas
-do artigo Estratégias para Aprender Libras.
+Os percentuais sem fontes específicas do artigo Estratégias para Aprender Libras
+já foram revisados; consultar [a investigação editorial](REVISAO_ESTRATEGIAS_LIBRAS.md)
+para conhecer as correções e as pendências de conferência final.
 
 ## Arquitetura da geração estática (SSG)
 
@@ -51,6 +52,7 @@ O build falha quando encontra uma URL ou saída duplicada ou conteúdo não rend
 | `/dicionario` | `dist/dicionario.html` |
 | `/artigos` | `dist/artigos.html` |
 | `/pura-libras` | `dist/pura-libras.html` |
+| `/sobre` | `dist/sobre.html` |
 | `/artigos/<slug>` | `dist/artigos/<slug>.html` |
 | `/aulas?modulo=1&video=101` | `dist/_ssg/aulas/1/101.html` (reescrita interna) |
 
@@ -73,7 +75,7 @@ dicionário não gera uma página por palavra nesta fase.
 
 `src/seo/metadata.ts` centraliza os metadados e a lista de páginas públicas
 pré-renderizadas, que também serve de base para o sitemap (SEO-03).
-As cinco seções principais têm título e descrição próprios. Os artigos herdam
+As seções principais e a página institucional têm título e descrição próprios. Os artigos herdam
 `title` e `description` de `src/articles/catalog.ts`, e cada aula utiliza
 `videoName` e `description` de `src/assets/modules.json`. Ao cadastrar uma aula
 ou artigo, escrever uma descrição curta e específica, fiel ao conteúdo, sem
@@ -237,7 +239,107 @@ Referências oficiais:
 - [Ferramenta de inspeção de URL](https://support.google.com/webmasters/answer/9012289?hl=pt-BR)
 - [Como usar o Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start?hl=pt-BR)
 
-### Regras para componentes novos
+## Arquitetura do conhecimento (SEO-05)
+
+Plano aprovado em 26/12/2026: **a SEO-05 é uma otimização da arquitetura do
+conhecimento do Sinalize**, não uma produção de textos para palavras-chave.
+Os conteúdos devem atender necessidades reais, conectar teoria à prática e
+facilitar o próximo passo do estudante. Preservar a [diretriz editorial](EDITORIAL_ARTIGOS.md),
+as decisões de responsividade, a estrutura dos módulos e as URLs publicadas.
+
+O diagnóstico anterior à implementação da SEO-05A encontrou 15 páginas públicas
+no build (cinco seções, dois artigos e oito aulas), todas alcançáveis em até dois
+cliques a partir da home, 21 flashcards cadastrados e 11 vídeos curados. A revisão
+do artigo Estratégias para Aprender Libras e as melhorias RESP-01 a RESP-06 já
+constituem avanços relevantes. Não repetir essas etapas somente por SEO.
+
+| Subetapa | Prioridade | Escopo aprovado | Estado |
+| --- | --- | --- | --- |
+| SEO-05A | Alta | Confiabilidade e transparência editorial, página institucional Sobre o Sinalize!, procedência das fontes e critérios de revisão | Página institucional implementada localmente; conferência visual e editorial, validação linguística e procedência dos materiais pendentes |
+| SEO-05B | Alta | Enriquecimento semântico e didático das aulas: título principal específico e breve descrição do objetivo de cada aula | Pendente |
+| SEO-05C | Média-alta | Links internos contextuais entre artigos, cursos, aulas, dicionário e Pura Libras | Pendente; inserir apenas quando houver finalidade pedagógica |
+| SEO-05D | Média | Ampliar gradualmente o acervo, priorizando o agrupamento Aprendendo Libras do zero | Pendente |
+| SEO-05E | Contínua | Investigar intenções de pesquisa com base nas consultas e páginas do Search Console | Acompanhamento; dados ainda não consultados |
+
+### SEO-05A — Transparência editorial
+
+A nova página `/sobre` explica o propósito do Sinalize, a abordagem de estudo
+orientada à comunicação, os quatro recursos educacionais, os critérios de
+produção e revisão de conteúdo e o canal existente de sugestões/correções no
+GitHub. O acesso está no rodapé compartilhado, sem aumentar o número de cards
+na home. A página reaproveita os tokens de tema e o cabeçalho do site, tem um
+H1 próprio e seções semânticas, metadados específicos, HTML pré-renderizado e
+inclusão automática no sitemap. Não inserir nomes pessoais, credenciais ou
+alegações de revisão/certificação não confirmadas; a decisão anterior de retirar
+a autoria individual e a data de revisão do cabeçalho dos artigos permanece.
+
+O texto público distingue o Acessibilidade Brasil, o dicionário do INES, o
+VLibras e os vídeos de terceiros do Pura Libras. Ele apresenta os princípios
+de trabalho, não uma comprovação de licenças ou certificação linguística.
+O responsável aprovou a proposta da página com um ajuste de redação: explicitar
+o respeito às diferentes experiências e contextos de uso da Libras, sem sugerir
+qualquer identidade do sinalizante das videoaulas.
+Para concluir a investigação editorial, registrar separadamente, com base em
+evidência disponível e confirmação do responsável, a procedência e autorização
+dos materiais audiovisuais, as validações linguísticas realizadas e pendências
+de revisão (inclusive a conferência final do artigo reformulado). Não presumir
+permissão de redistribuição, vínculo institucional ou qualificação dos autores.
+
+Critérios de conferência da página institucional:
+
+- [x] Rota `/sobre`, H1 próprio, links para as áreas do site e canal de correções.
+- [x] Link no rodapé compartilhado, sem alterar a navegação principal nem os cards existentes.
+- [x] Integração à fonte única de metadados, ao SSG e ao sitemap.
+- [x] `npm run lint`, `npm run build` e `npm run check:ssg` aprovados; a geração passou de 15 para 16 URLs canônicas.
+- [ ] Conferir leitura, links, foco por teclado e tema claro/escuro em celular e desktop.
+- [ ] Validar o texto institucional com o responsável e registrar a procedência dos materiais e o estado das revisões linguísticas.
+
+A validação visual não pôde ser executada no ambiente de implementação porque
+o servidor local de preview não conseguiu abrir a porta HTTP (`EPERM`). A
+conferência do deploy e a aprovação visual permanecem pendentes.
+
+### SEO-05B — Aulas
+
+Apresentar uma descrição curta do que o estudante poderá praticar, próxima ao
+título da aula, com dados do catálogo, sem criar um segundo texto divergente.
+Avaliar a hierarquia semântica (`Aula + Atividade` é hoje o H1 de todas as aulas),
+corrigir a grafia/espaçamento de `Se A      presente` (aula 102) e alinhar os
+títulos visíveis e metadados à intenção pedagógica. Preservar a identidade da
+URL, a hierarquia visual do vídeo e dos flashcards e a responsividade aprovada.
+
+### SEO-05C — Conexões pedagógicas
+
+Criar links contextuais (por exemplo, da aula de perguntas/expressões faciais
+para o artigo sobre estratégias, e do artigo introdutório para o artigo de
+estratégias). Usar texto de link descritivo e destinos reais; não acrescentar
+links somente para aumentar sua quantidade. Considerar âncoras de módulos e
+indicações breves de uso contextual no dicionário e na biblioteca. Verificar
+links no HTML pré-renderizado, preservando a política de navegação/rolagem.
+
+### SEO-05D — Agrupamentos temáticos
+
+Priorizar o agrupamento **Aprendendo Libras do zero**, aproveitando os dois
+artigos existentes e as trilhas de prática dos módulos. Sequência inicial
+aprovada de expansão: como manter uma conversa sabendo poucos sinais;
+Libras não é português sinalizado; como desenvolver a compreensão visual;
+o que fazer quando não conheço um sinal. Refinar cada pauta com a diretriz
+editorial e fontes, evitando repetição entre artigos e construções não validadas.
+Criar páginas ou filtros de categoria apenas quando o tamanho e a diversidade
+do acervo justificarem a navegação adicional.
+
+### SEO-05E — Intenções de pesquisa
+
+Continuar o acompanhamento da SEO-04. Consultas sobre aprender Libras do zero,
+cursos gratuitos, estudo autodidata, conversação e expressões faciais são
+hipóteses editoriais, não volumes de busca nem resultados medidos. Com dados
+suficientes, comparar consultas, páginas, impressões, cliques e CTR em períodos
+equivalentes para orientar a pauta. Não sacrificar a precisão do conteúdo para
+perseguir consultas ou prometer posições na pesquisa.
+
+Referências: [conteúdo útil para pessoas](https://developers.google.com/search/docs/fundamentals/creating-helpful-content?hl=pt-br)
+e [boas práticas de links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable?hl=pt-br).
+
+## Regras para componentes novos
 
 - O primeiro render deve ser executável em Node.js: acessar `window`, `document`,
   armazenamento local e APIs de mídia apenas no cliente (efeitos, eventos ou

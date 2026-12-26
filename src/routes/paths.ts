@@ -7,6 +7,7 @@ export const paths = {
     lessons: '/aulas',
     articles: '/artigos',
     puraLibras: '/pura-libras',
+    about: '/sobre',
 } as const;
 
 export const legacyPaths = {

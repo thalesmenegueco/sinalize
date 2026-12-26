@@ -57,6 +57,8 @@ export const publicPages: PublicPage[] = [
         'Leia artigos em português sobre como aprender Libras, desenvolver a comunicação e praticar a compreensão visual da língua brasileira de sinais.'),
     section(paths.puraLibras, 'Pura Libras — vídeos em língua de sinais',
         'Explore uma biblioteca de vídeos em Libras selecionados para praticar a compreensão visual, com filtros por legenda, áudio e outros recursos.'),
+    section(paths.about, 'Sobre o Sinalize! — metodologia e projeto',
+        'Conheça a proposta gratuita de aprendizagem de Libras, a metodologia comunicativa, os recursos educacionais e os critérios editoriais do Sinalize!'),
     ...articles.map(article => ({
         url: articlePath(article.slug),
         file: `${articlePath(article.slug)}.html`,

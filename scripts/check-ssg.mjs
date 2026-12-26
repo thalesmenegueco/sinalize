@@ -82,6 +82,7 @@ const homePage = assertPage('index.html', '/', 'Aprenda Libras na Prática');
 const coursesPage = assertPage('cursos.html', '/cursos', 'Primeiros Sinais');
 const dictionaryPage = assertPage('dicionario.html', '/dicionario', 'Qual palavra você quer aprender a sinalizar?');
 const puraLibrasPage = assertPage('pura-libras.html', '/pura-libras', 'Biblioteca de vídeos curados em Libras');
+const aboutPage = assertPage('sobre.html', '/sobre', 'Sobre o Sinalize!');
 const articleList = assertPage('artigos.html', '/artigos', 'Por onde começar a aprender Libras?');
 const articleUrls = [...new Set([...articleList.matchAll(/href="(\/artigos\/[a-z0-9-]+)"/g)].map(match => match[1]))];
 const articlePages = new Map();
@@ -124,9 +125,13 @@ const assertSharedLayout = (html, context, hasPageIntro = true) => {
     const footer = html.match(/<footer\b([^>]*class="site-footer[^"]*"[^>]*)>([\s\S]*?)<\/footer>/);
     assert.ok(footer);
     hasClasses(parseAttributes(footer[1]), ['mt-8', 'sm:mt-16', 'wrap-anywhere'], context);
-    const repoLink = parseAttributes(footer[2].match(/<a\b([^>]*)>/)?.[1] ?? '');
+    const footerLinks = [...footer[2].matchAll(/<a\b([^>]*)>/g)].map(([, attrs]) => parseAttributes(attrs));
+    const repoLink = footerLinks.find(link => link.href === 'https://github.com/thalesmenegueco/sinalize');
+    assert.ok(repoLink, `Link do repositório ausente: ${context}`);
     hasClasses(repoLink, ['inline-flex', 'min-h-11', 'underline'], context);
-    assert.equal(repoLink.href, 'https://github.com/thalesmenegueco/sinalize');
+    const aboutLinks = footerLinks.filter(link => link.href === '/sobre');
+    assert.equal(aboutLinks.length, 1, `Link institucional ausente ou duplicado: ${context}`);
+    hasClasses(aboutLinks[0], ['inline-flex', 'min-h-11', 'underline'], context);
     if (hasPageIntro) {
         const main = parseAttributes(html.match(/<main\b([^>]*class="page-content[^"]*"[^>]*)>/)?.[1] ?? '');
         hasClasses(main, ['min-w-0', 'px-4', 'py-8', 'sm:py-12', 'lg:py-16'], context);
@@ -144,6 +149,19 @@ for (const [html, url] of [[homePage, '/'], [coursesPage, '/cursos'], [dictionar
     assertSharedLayout(html, url);
 }
 for (const [url, html] of articlePages) assertSharedLayout(html, url, false);
+assertSharedLayout(aboutPage, '/sobre', false);
+
+// SEO-05A: a página institucional tem conteúdo estático, navegação útil e
+// um canal público para correções, sem depender de interação ou de JavaScript.
+const aboutMain = aboutPage.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
+assert.ok(aboutMain, 'Conteúdo institucional ausente');
+hasClasses(parseAttributes(aboutMain[1]), ['about-page', 'min-w-0', 'w-full', 'px-4', 'sm:px-6', 'lg:px-8', 'wrap-anywhere'], '/sobre');
+assert.equal((aboutMain[2].match(/<h1\b/g) ?? []).length, 1);
+for (const heading of ['Sobre o Sinalize!', 'Como ensinamos', 'Recursos para estudar', 'Como cuidamos do conteúdo', 'Ajude a melhorar o Sinalize!']) {
+    assert.ok(aboutMain[2].includes(heading), `Seção institucional ausente: ${heading}`);
+}
+const aboutResourceLinks = [...aboutMain[2].matchAll(/<a\b([^>]*)>/g)].map(([, attrs]) => parseAttributes(attrs).href);
+assert.deepEqual(aboutResourceLinks, ['/cursos', '/dicionario', '/artigos', '/pura-libras', 'https://github.com/thalesmenegueco/sinalize/issues']);
 
 const navCards = html => [...html.matchAll(/<a\b([^>]*class="[^"]*\bnav-card\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/g)];
 const homeCards = navCards(homePage);
@@ -553,7 +571,7 @@ try {
         }
         assert.ok(elements.includes(unrelated), 'Elementos não gerenciados do head devem permanecer');
     };
-    for (const url of ['/', '/', '/cursos', '/aulas?modulo=1&video=101', '/artigos/por-onde-comecar-a-aprender-libras',
+    for (const url of ['/', '/', '/sobre', '/cursos', '/aulas?modulo=1&video=101', '/artigos/por-onde-comecar-a-aprender-libras',
         '/404', '/article?name=teste', '/artigos', '/']) verifyNavigation(url);
 } finally {
     await seoServer.close();
@@ -607,4 +625,4 @@ assert.equal(mapRequest('/sitemap.xml'), '/sitemap.xml');
 assert.equal(mapRequest('/robots.txt'), '/robots.txt');
 assert.ok(!deployment.rewrites.some(rule => rule.source === '/(.*)'), 'Não reescrever páginas públicas para a home');
 
-console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt, estrutura responsiva e elementos compartilhados verificados (RESP-01 a RESP-06).`);
+console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt, página institucional (SEO-05A), estrutura responsiva e elementos compartilhados verificados (RESP-01 a RESP-06).`);

@@ -29,6 +29,7 @@ Este site é para todos que quiserem estar prontos para uma conversa básica com
 | **Dicionário** (`/dicionario`) | Digite uma palavra em português e veja o sinal correspondente em vídeo (dados do Acessibilidade Brasil), com o widget VLibras como apoio. |
 | **Artigos** (`/artigos`) | Conteúdo em português que conecta compreensão intuitiva e aplicação prática, renderizado a partir de arquivos Markdown. |
 | **Pura Libras** (`/pura-libras`) | Biblioteca de vídeos curados no YouTube, com filtros por tags (Com Legenda, Mão Surd@, Com Áudio). |
+| **Sobre o Sinalize!** (`/sobre`) | Propósito, metodologia, recursos, princípios editoriais e canal de sugestões e correções, acessível pelo rodapé. |
 
 **Temas claro e escuro:** o seletor no cabeçalho oferece Claro (padrão na primeira visita), Escuro e Automático em todas as páginas. A escolha do usuário é lembrada no navegador, inclusive a opção Automático, que acompanha o tema do sistema. Consulte a [diretriz de temas visuais](docs/TEMAS_VISUAIS.md) para manter a identidade e o contraste ao desenvolver novos componentes.
 
@@ -120,7 +121,7 @@ Antes de publicar ou substituir vídeos, consulte o [Guia de preparação, publi
 
 ## Deploy
 
-O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O build padrão (`npm run build`) gera HTML estático para a home, cursos, dicionário, lista de artigos, artigos individuais, Pura Libras e aulas cadastradas. No navegador, o React hidrata esse HTML e continua oferecendo navegação e interatividade.
+O deploy é feito na **Vercel** em [https://sinalize.org](https://sinalize.org). O build padrão (`npm run build`) gera HTML estático para a home, cursos, dicionário, lista de artigos, artigos individuais, Pura Libras, página institucional e aulas cadastradas. No navegador, o React hidrata esse HTML e continua oferecendo navegação e interatividade.
 
 O arquivo `vercel.json` usa `cleanUrls`, preserva os redirecionamentos das rotas antigas e reescreve as URLs de aulas com os parâmetros `modulo` e `video` para o respectivo arquivo estático interno. Os links legados que precisam de redirecionamento no cliente usam um shell vazio específico (`_spa.html`), não mais a home. A geração também inclui `404.html` para endereços inexistentes.
 
@@ -132,7 +133,7 @@ Consulte [SEO e geração estática](docs/SEO.md) para conhecer o plano de SEO, 
 
 ### Convenção de URLs
 
-- As rotas públicas são em português, sem acentos, em minúsculas e com hífens entre palavras: `/cursos`, `/dicionario`, `/artigos`, `/pura-libras`.
+- As rotas públicas são em português, sem acentos, em minúsculas e com hífens entre palavras: `/cursos`, `/dicionario`, `/artigos`, `/pura-libras`, `/sobre`.
 - Aulas usam `/aulas?modulo=1&video=101`; os identificadores dos módulos e aulas continuam sendo os mesmos do JSON. Trocar o arquivo de mídia pelo campo opcional `videoFilename` não modifica a URL pública da aula.
 - Cada artigo tem um slug explícito e único em `src/articles/catalog.ts` (ex.: `/artigos/por-onde-comecar-a-aprender-libras`). O slug deve permanecer estável ao editar o título ou renomear o arquivo Markdown.
 - Para links internos no React, usar `src/routes/paths.ts`; em Markdown, usar os caminhos relativos ao domínio (iniciados por `/`).

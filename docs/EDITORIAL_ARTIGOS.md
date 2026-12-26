@@ -6,6 +6,13 @@ A seção [Artigos](https://sinalize.org/artigos) complementa os cursos, o dicio
 
 > Princípio editorial central: privilegiar a **compreensão intuitiva e a aplicação prática do conhecimento**.
 
+A página institucional `/sobre` resume publicamente a proposta, o método e
+os critérios editoriais do projeto e indica o canal de sugestões e correções.
+Manter o texto alinhado a esta diretriz, sem afirmar atribuições, validações
+linguísticas ou autorizações de uso não comprovadas. A SEO-05 organiza a
+expansão e os links dos conteúdos como uma arquitetura do conhecimento;
+consulte [o plano de SEO](SEO.md#arquitetura-do-conhecimento-seo-05).
+
 ## Públicos e necessidades
 
 As prioridades abaixo são hipóteses editoriais, baseadas na proposta do Sinalize, e podem ser revistas a partir do retorno da comunidade e dos estudantes.
