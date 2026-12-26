@@ -36,21 +36,21 @@ export function ActiveTranslation({ word }: ActiveTranslationProps) {
 
   return (
     <section 
-      className="w-full max-w-md bg-brand-soft border-l-4 border-brand p-4 rounded-r-lg mb-8 animate-fade-in"
+      className="w-full min-w-0 bg-brand-soft border-l-4 border-brand p-3 sm:p-4 rounded-r-lg"
       aria-live="polite"
     >
       <p className="text-sm text-brand font-semibold mb-1">Traduzindo agora:</p>
       <h2 
         ref={targetRef} 
-        className="text-2xl font-bold text-ink cursor-default vlibras-target-word"
+        className="text-xl sm:text-2xl font-bold text-ink wrap-anywhere cursor-default vlibras-target-word"
       >
         {word}
       </h2>
-      <p className="text-xs text-muted mt-2 flex items-center gap-1">
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <p className="text-sm text-muted mt-2 flex items-start gap-2">
+        <svg className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
-        Clique na palavra acima com o VLibras ativado para ver o sinal.
+        <span className="min-w-0 wrap-anywhere">Clique na palavra acima com o VLibras ativado para ver o sinal.</span>
       </p>
     </section>
   );

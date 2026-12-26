@@ -66,6 +66,7 @@ Antes de considerar um artigo pronto para publicação:
 - [ ] O público, a necessidade e o objetivo de aprendizagem estão claros.
 - [ ] A introdução parte de uma pergunta ou situação relevante.
 - [ ] A explicação é intuitiva, precisa e sustentada por fontes confiáveis.
+- [ ] Todo dado numérico tem fonte diretamente identificável, definição do que foi medido, população/contexto e limitações pertinentes. Não apresentar percentuais estimados sem fundamento nem generalizar resultados de amostras específicas.
 - [ ] Os exemplos tornam o conceito mais concreto, sem confundir português com Libras.
 - [ ] As demonstrações em Libras estão corretas, acessíveis, autorizadas e funcionais; eventuais pendências estão identificadas ou a ausência foi justificada.
 - [ ] Há uma atividade prática acessível e coerente com o objetivo.
@@ -93,12 +94,19 @@ O artigo existente, **Estratégias para Aprender Libras**, pertence principalmen
 
 Ao produzir os temas 4 e 8, verificar o artigo existente para complementar as estratégias disponíveis sem repetir conteúdo desnecessariamente.
 
+A revisão das alegações quantitativas de **Estratégias para Aprender Libras**
+está documentada em [Investigação editorial](REVISAO_ESTRATEGIAS_LIBRAS.md),
+com as referências verificadas e a proposta de substituição de números sem
+sustentação. A proposta foi aprovada e a reescrita aplicada em 26/12/2026;
+seguem pendentes a conferência editorial final, a validação linguística e a
+leitura em navegador.
+
 ## Integração com o projeto
 
 - Os artigos são arquivos Markdown em `src/articles/articles-md/`.
 - Na listagem, manter os cards com largura uniforme, responsiva e limitada a uma coluna central (`max-w-2xl`), independentemente do comprimento do título. Usar a variante de borda mais contrastante de `NavCard` (`strongBorder`), com margens superior e inferior de 12 px (`verticalMargin={12}`). No hover, a cor e o deslocamento devem ser animados sem alterar as dimensões dos cards nem a posição dos vizinhos; não renderizar conteúdo adicional vazio. Preservar o visual padrão das outras áreas.
 - O catálogo em `src/articles/catalog.ts` é a fonte única para a listagem e a leitura. Ao publicar um artigo, cadastrar `slug` (único, em português, em minúsculas, sem acentos e com hífens), `filename` (nome do arquivo Markdown sem a extensão), `title` (título exibido), `description` e `icon`. O título pode conter pontuação, como o ponto de interrogação; o slug é independente do título e do nome do arquivo e deve permanecer estável após a publicação. Preservar também `legacyNames` dos artigos que já tinham links públicos antes da migração.
 - O `title` e a `description` do catálogo também alimentam automaticamente os metadados de busca e compartilhamento do artigo. A descrição deve explicar o que o leitor encontrará, sem textos genéricos como “Clique para ler”, promessas sem base ou informações ausentes do artigo.
-- `src/articles/components/ReadArticle.tsx` renderiza Markdown com `react-markdown` e `remark-gfm`. A interface atual não possui um componente de vídeo próprio para artigos. Não inserir HTML de vídeo esperando que seja renderizado: utilizar links válidos para demonstrações até existir suporte explícito a players ou incorporações.
+- `src/articles/components/ReadArticle.tsx` define a coluna de leitura responsiva e o link de retorno à lista. Não incluir esse link manualmente no Markdown, pois ele já faz parte da interface. `ArticleMarkdown.tsx` renderiza Markdown com `react-markdown` e `remark-gfm` e encapsula tabelas em regiões com rolagem horizontal local e acesso por teclado. Preferir tabelas com poucas colunas, cabeçalhos claros e texto conciso. A interface atual não possui um componente de vídeo próprio para artigos. Não inserir HTML de vídeo esperando que seja renderizado: utilizar links válidos para demonstrações até existir suporte explícito a players ou incorporações.
 - Para os links internos, usar caminhos relativos ao domínio: `/cursos`, `/aulas?modulo=...&video=...`, `/dicionario`, `/pura-libras`, `/artigos` e `/artigos/<slug>`, com identificadores reais e slugs cadastrados no catálogo.
 - Conferir a listagem e a leitura de cada novo artigo, seus links e sua visualização responsiva antes de publicar. O build pré-renderiza automaticamente os artigos cadastrados no catálogo; executar `npm run build` e `npm run check:ssg` ao publicar. Consulte [SEO e geração estática](SEO.md).

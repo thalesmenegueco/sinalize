@@ -6,28 +6,20 @@ import { VideoTranslation } from '../shared/video-translation/VideoTranslation'
 
 const Dictionary = () => {
     const [currentWord, setCurrentWord] = useState<string | null>(null)
-    const { videoMap } = useVideoMap()
-
-    const handleSearch = (word: string) => {
-        setCurrentWord(word)
-    }
+    const { videoMap, isLoading } = useVideoMap()
 
     return (
-        <>
-            <div className="bg-page text-ink min-h-screen flex flex-col font-sans antialiased">
+        <div className="dictionary-panel w-full max-w-lg min-w-0 flex flex-col gap-4 sm:gap-6 mb-8">
+            <SearchBar onSearch={setCurrentWord} />
 
-                <SearchBar onSearch={handleSearch} />
-
-                {currentWord && (
-                    <>
-                        <ActiveTranslation word={currentWord} />
-                        <VideoTranslation word={currentWord} videoMap={videoMap} />
-                    </>
-                )}
-            </div>
-        </>
+            {currentWord && (
+                <>
+                    <ActiveTranslation word={currentWord} />
+                    <VideoTranslation key={currentWord} word={currentWord} videoMap={videoMap} isMapLoading={isLoading} />
+                </>
+            )}
+        </div>
     )
-
 }
 
 export default Dictionary

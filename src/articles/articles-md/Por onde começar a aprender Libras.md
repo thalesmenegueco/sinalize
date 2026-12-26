@@ -1,5 +1,3 @@
-[← Voltar à lista de artigos](/artigos)
-
 # Por onde começar a aprender Libras?
 
 *Um guia para quem deseja dar os primeiros passos e começar a se comunicar, mesmo com um vocabulário pequeno.*

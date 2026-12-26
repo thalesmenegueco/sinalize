@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createServer, loadConfigFromFile } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 const dist = resolve('dist');
 const read = file => readFileSync(join(dist, file), 'utf8');
@@ -75,15 +77,17 @@ const assertPage = (file, url, expected) => {
 
 assertPage('index.html', '/', 'Aprenda Libras na Prática');
 const coursesPage = assertPage('cursos.html', '/cursos', 'Primeiros Sinais');
-assertPage('dicionario.html', '/dicionario', 'Qual palavra você quer aprender a sinalizar?');
+const dictionaryPage = assertPage('dicionario.html', '/dicionario', 'Qual palavra você quer aprender a sinalizar?');
 assertPage('pura-libras.html', '/pura-libras', 'Biblioteca de vídeos curados em Libras');
 const articleList = assertPage('artigos.html', '/artigos', 'Por onde começar a aprender Libras?');
 const articleUrls = [...new Set([...articleList.matchAll(/href="(\/artigos\/[a-z0-9-]+)"/g)].map(match => match[1]))];
+const articlePages = new Map();
 assert.ok(articleUrls.length > 0, 'Nenhum artigo publicado encontrado na listagem');
 for (const url of articleUrls) {
     const html = assertPage(`${url}.html`, url, '<article ');
     assert.ok(html.includes('<h2'), `Corpo do artigo ausente: ${url}`);
     assert.ok(!html.includes('Artigo não encontrado'), `Artigo inválido: ${url}`);
+    articlePages.set(url, html);
 }
 
 const modules = JSON.parse(readFileSync('src/assets/modules.json', 'utf8'));
@@ -96,6 +100,70 @@ const hasClasses = (attributes, classes, context) => {
     const tokens = (attributes.class ?? '').split(/\s+/);
     for (const token of classes) assert.ok(tokens.includes(token), `Classe ausente (${token}): ${context}`);
 };
+
+// RESP-04: a coluna de leitura, a navegação e a estrutura semântica das
+// tabelas são compartilhadas por todos os artigos, inclusive no HTML estático.
+const articleLinks = [];
+for (const [url, html] of articlePages) {
+    const article = html.match(/<article\b([^>]*)>([\s\S]*?)<\/article>/);
+    assert.ok(article, `Artigo ausente: ${url}`);
+    hasClasses(parseAttributes(article[1]), ['article-content', 'prose-base', 'sm:prose-lg', 'w-full', 'min-w-0', 'max-w-[52rem]', 'px-4', 'sm:px-6', 'lg:px-8'], url);
+    const body = article[2];
+    const links = [...body.matchAll(/<a\b([^>]*)>/g)].map(([, tag]) => parseAttributes(tag));
+    const backLinks = links.filter(link => (link.class ?? '').split(/\s+/).includes('article-back-link'));
+    assert.equal(backLinks.length, 1, `Navegação de retorno duplicada ou ausente: ${url}`);
+    hasClasses(backLinks[0], ['inline-flex', 'min-h-11', 'underline'], url);
+    assert.equal(backLinks[0].href, '/artigos');
+    assert.ok(body.includes('aria-label="Navegação de artigos"'));
+    const tables = [...body.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/g)];
+    const wrappedTables = [...body.matchAll(/<div\b([^>]*class="article-table-scroll"[^>]*)>\s*(<table\b[^>]*>[\s\S]*?<\/table>)\s*<\/div>/g)];
+    assert.equal(wrappedTables.length, tables.length, `Tabela sem área de rolagem própria: ${url}`);
+    for (const [, attrs, table] of wrappedTables) {
+        const region = parseAttributes(attrs);
+        assert.equal(region.role, 'region');
+        assert.ok(region['aria-label']);
+        assert.equal(region.tabindex, '0', `Tabela inacessível via teclado: ${url}`);
+        assert.ok(table.includes('<thead>') && table.includes('<tbody>'), `Estrutura de tabela incorreta: ${url}`);
+        for (const [, th] of table.matchAll(/<th\b([^>]*)>/g)) assert.equal(parseAttributes(th).scope, 'col');
+    }
+    for (const link of links) {
+        if (link.href?.startsWith('/') && !link.href.startsWith('//')) {
+            assert.equal(link['data-discover'], 'true', `Link interno fora do roteador: ${link.href}`);
+            articleLinks.push(link.href);
+        }
+        // Não abrir uma nova aba sem indicação editorial explícita.
+        assert.ok(!link.target, `Destino de aba alterado: ${link.href}`);
+    }
+}
+const articleCss = [...articlePages.values()][0].match(/href="(\/assets\/[^" ]+\.css)"/)?.[1];
+assert.ok(articleCss, 'CSS dos artigos ausente');
+const articleStyles = read(articleCss.slice(1));
+assert.match(articleStyles, /\.article-table-scroll\{[^}]*overflow-x:auto/);
+assert.match(articleStyles, /\.article-content a\{[^}]*overflow-wrap:anywhere/);
+
+// RESP-03: a busca ocupa a largura útil, sem reservar uma tela vazia. O
+// formulário empilha os controles no celular e usa uma linha no tablet/desktop.
+const dictionaryPanel = parseAttributes(dictionaryPage.match(/<div\b([^>]*class="dictionary-panel[^"]*"[^>]*)>/)?.[1] ?? '');
+hasClasses(dictionaryPanel, ['w-full', 'max-w-lg', 'min-w-0', 'gap-4', 'sm:gap-6'], '/dicionario');
+assert.ok(!dictionaryPanel.class?.includes('min-h-screen'));
+const searchCard = parseAttributes(dictionaryPage.match(/<section\b([^>]*class="dictionary-search[^"]*"[^>]*)>/)?.[1] ?? '');
+hasClasses(searchCard, ['w-full', 'min-w-0', 'p-3', 'sm:p-6'], 'Busca do dicionário');
+const searchForm = dictionaryPage.match(/<form\b[^>]*role="search"[^>]*>([\s\S]*?)<\/form>/)?.[1];
+assert.ok(searchForm, 'Formulário de busca ausente');
+assert.ok(searchForm.includes('for="search-input"'), 'Rótulo do campo de busca ausente');
+const searchGrid = parseAttributes(searchForm.match(/<div\b([^>]*class="grid[^"]*"[^>]*)>/)?.[1] ?? '');
+hasClasses(searchGrid, ['grid-cols-1', 'sm:grid-cols-[minmax(0,1fr)_auto]'], 'Layout da busca');
+const searchInput = parseAttributes(searchForm.match(/<input\b([^>]*)>/)?.[1] ?? '');
+assert.equal(searchInput.type, 'search');
+assert.equal(searchInput.enterKeyHint, 'search');
+assert.equal(searchInput['aria-invalid'], 'false');
+hasClasses(searchInput, ['min-w-0', 'w-full', 'min-h-11', 'text-base'], 'Campo de busca');
+const searchButton = parseAttributes(searchForm.match(/<button\b([^>]*)>/)?.[1] ?? '');
+assert.equal(searchButton.type, 'submit');
+hasClasses(searchButton, ['w-full', 'sm:w-auto', 'min-h-11'], 'Botão Buscar');
+assert.ok(/Buscar\s*<\/button>/.test(searchForm), 'Nome visível do botão ausente');
+assert.ok(!dictionaryPage.includes('dictionary-video-player'), 'Nenhum vídeo deve aparecer antes da busca');
+
 const coursePlayers = html => [...html.matchAll(/<div\b([^>]*\bclass="course-video[^"]*"[^>]*)>\s*<video\b([^>]*)>/g)]
     .map(([, wrapper, player]) => ({ wrapper: parseAttributes(wrapper), player: parseAttributes(player) }));
 const assertCoursePlayer = ({ wrapper, player }, src, autoplay, context, preload = 'metadata') => {
@@ -178,6 +246,10 @@ for (const lesson of lessons) {
     assert.ok(findButton('Português na Frente').includes('aria-pressed="false"'), `Modo alternativo incorreto: ${url}`);
     assert.ok(findButton('Cartão Anterior').includes('disabled=""'), `Navegação anterior habilitada no primeiro cartão: ${url}`);
 }
+for (const href of articleLinks) {
+    const path = href.split('#')[0];
+    assert.ok(pageHeads.has(path), `Link de artigo não aponta para uma página pública: ${href}`);
+}
 // A mídia foi substituída na aula 108, mas a identidade pública deve permanecer.
 const replacementLesson = lessons.find(lesson => lesson.moduleId === 2 && lesson.videoId === 108);
 assert.ok(replacementLesson, 'O identificador público da aula 108 deve ser preservado');
@@ -225,6 +297,38 @@ try {
     const { getPageMetadata, getSeoTags, publicPages } = await seoServer.ssrLoadModule('/src/seo/metadata.ts');
     const { syncSeoHead } = await seoServer.ssrLoadModule('/src/seo/syncHead.ts');
     const { getScrollTarget } = await seoServer.ssrLoadModule('/src/routes/scrollTarget.ts');
+
+    // Os resultados aparecem só no cliente; renderizar os componentes com
+    // entradas representativas permite verificar a estrutura de cada estado.
+    const { ActiveTranslation } = await seoServer.ssrLoadModule('/src/shared/active-translation/ActiveTranslation.tsx');
+    const { VideoTranslation } = await seoServer.ssrLoadModule('/src/shared/video-translation/VideoTranslation.tsx');
+    const longWord = 'Acessibilidade'.repeat(8);
+    const translation = renderToStaticMarkup(createElement(ActiveTranslation, { word: longWord }));
+    const wordHeading = translation.match(/<h2\b([^>]*)>([^<]*)<\/h2>/);
+    assert.equal(wordHeading?.[2], longWord);
+    hasClasses(parseAttributes(wordHeading[1]), ['wrap-anywhere', 'vlibras-target-word'], 'Palavra pesquisada');
+    assert.ok(translation.includes('aria-live="polite"'));
+    const renderResult = (word, videoMap = {}, isMapLoading = false) =>
+        renderToStaticMarkup(createElement(VideoTranslation, { word, videoMap, isMapLoading }));
+    const loadingMap = renderResult('olá', {}, true);
+    assert.ok(loadingMap.includes('Buscando vídeo...') && !loadingMap.includes('Vídeo indisponível'));
+    assert.ok(!loadingMap.includes('<video '));
+    for (const word of [longWord, 'constructor']) {
+        const missing = renderResult(word);
+        assert.ok(missing.includes('role="status"') && missing.includes('Vídeo indisponível'));
+        assert.ok(!missing.includes('<video '));
+    }
+    for (const [word, map, filename] of [
+        [' OLÁ ', { ola: '123' }, 'ola__123.mp4'],
+        ['Olá', { ola1: '456' }, 'ola1__456.mp4'],
+    ]) {
+        const result = renderResult(word, map);
+        const wrapper = parseAttributes(result.match(/<div\b([^>]*class="dictionary-video-player[^"]*"[^>]*)>/)?.[1] ?? '');
+        const player = parseAttributes(result.match(/<video\b([^>]*)>/)?.[1] ?? '');
+        assertCoursePlayer({ wrapper, player }, `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/sinalize-public-project/${filename}`, true, 'Vídeo do dicionário');
+        assert.ok('loop' in player && 'muted' in player, 'Repetição e reprodução silenciosa preservadas');
+        assert.ok(result.includes('role="status"') && result.includes('Buscando vídeo...'));
+    }
 
     // A navegação interna deve iniciar no topo, sem apagar a posição quando
     // voltamos/avançamos no histórico nem interferir com a hidratação inicial.
@@ -343,4 +447,4 @@ assert.equal(mapRequest('/sitemap.xml'), '/sitemap.xml');
 assert.equal(mapRequest('/robots.txt'), '/robots.txt');
 assert.ok(!deployment.rewrites.some(rule => rule.source === '/(.*)'), 'Não reescrever páginas públicas para a home');
 
-console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt e estrutura responsiva dos cursos/flashcards verificados.`);
+console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt e estrutura responsiva dos cursos, flashcards, dicionário e artigos verificados.`);

@@ -22,8 +22,8 @@ são especialmente importantes.
 | --- | --- | --- | --- |
 | RESP-01 | Flashcards: dimensões, tipografia e controles | Alta | Implementada e aprovada pelo usuário |
 | RESP-02 | Cards e vídeos dos cursos | Alta | Implementada e aprovada; refinamento de hierarquia aguardando validação |
-| RESP-03 | Busca do dicionário | Alta | Pendente |
-| RESP-04 | Margens, tabelas e links dos artigos | Média | Pendente |
+| RESP-03 | Busca do dicionário | Alta | Implementada e aprovada pelo usuário |
+| RESP-04 | Margens, tabelas e links dos artigos | Média | Implementada; aguardando validação visual e interativa |
 | RESP-05 | Modais de vídeo em orientação horizontal | Média | Pendente |
 | RESP-06 | Espaçamento, tipografia e alvos de toque gerais | Média | Pendente |
 
@@ -132,6 +132,113 @@ Essas mudanças ajudam a controlar o pré-carregamento e diagnosticar falhas,
 mas não foram suficientes para resolver o incidente. Os testes SSG conferem
 a estrutura e os atributos dos players; a validação real da reprodução precisa
 acontecer no navegador.
+
+## RESP-03 — Busca do dicionário
+
+Implementada em 25/12/2026 na rota `/dicionario`, preservando a integração com
+VLibras e a consulta ao mapa de vídeos do Acessibilidade Brasil. Aprovada pelo
+usuário em 26/12/2026.
+
+- O painel da busca e dos resultados usa largura fluida com limite de 512 px,
+  alinhamento comum e espaçamento de 16/24 px. A altura mínima de um viewport
+  foi removida, evitando espaço vazio antes dos recursos complementares.
+- O campo e o botão de busca ficam empilhados abaixo de 640 px; em telas
+  maiores, compartilham a mesma linha, sem impor uma largura mínima ao campo.
+  O card usa padding de 12/24 px; os controles têm altura mínima de 44 px e
+  o campo usa fonte de 16 px e teclado móvel com ação de pesquisa.
+- O botão tem o texto “Buscar”, além do ícone, e o campo sugere “Olá”, palavra
+  disponível no mapa do dicionário. O formulário aceita submissão
+  pelo teclado e o clique confirmado continua tratado na fase de captura
+  para conviver com o VLibras. Não executa busca ao tocar antes de terminar
+  um gesto de rolagem. O erro de campo vazio está associado ao input e é
+  anunciado por leitores de tela.
+- Palavras longas podem quebrar linha no resultado, inclusive sem espaços.
+  Os avisos de carregamento/indisponibilidade ficam fora da área de proporção
+  fixa do vídeo e são anunciados em uma região de status. Enquanto o mapa
+  está carregando, não se apresenta a palavra como indisponível.
+- A mídia usa uma área 16:9 fluida com `object-contain`, sem recortar sinais.
+  Autoplay silencioso, loop e `playsInline` são preservados; controles nativos
+  permitem pausar e retomar a reprodução. Uma nova palavra reinicia o estado
+  de mídia do resultado. A normalização de maiúsculas e acentos e o fallback
+  do sufixo `1` continuam funcionando.
+
+Validação automatizada: `npm run build`, `npm run check:ssg` e `npm run lint`
+concluídos com sucesso. O teste SSG confere o formulário pré-renderizado e
+renderiza os componentes de resultado com uma palavra longa, consulta direta,
+fallback de sufixo, mapa em carregamento e palavra não cadastrada. Conferência
+visual e interativa não realizada: a abertura da porta do Vite foi bloqueada
+pelo ambiente de execução (`EPERM`).
+
+Para validar em `/dicionario`, nos dois temas e em celulares/tablets:
+
+- [ ] Campo e botão sem extravasamento em 320, 360 e 390 px; em 640/768 px,
+  busca em linha e painel centralizado. Conferir também zoom e texto ampliado.
+- [ ] Tela inicial sem espaço vazio excessivo antes do card do Dicionário INES.
+- [ ] Pesquisar `Olá`, `ola` e `obrigado` (fallback `obrigado1`), por toque, clique,
+  Enter e teclado virtual; ativar o VLibras e repetir a busca.
+- [ ] Testar palavra vazia, palavra inexistente e uma cadeia longa sem espaços;
+  conferir os avisos e a ausência de rolagem horizontal.
+- [ ] Pesquisar palavras consecutivas, pausar/retomar a mídia e confirmar a
+  visibilidade integral do sinal nos dois temas e em orientação horizontal.
+
+## RESP-04 — Margens, tabelas e links dos artigos
+
+Implementada em 26/12/2026 na leitura dos artigos (`/artigos/<slug>`). A
+listagem mantém os cards de largura uniforme, bordas, espaçamento de 12 px
+e transições anteriormente aprovados. Na implementação inicial, o conteúdo editorial foi preservado;
+apenas o link inicial de retorno passou a ser renderizado pela interface.
+Posteriormente, o artigo Estratégias para Aprender Libras recebeu a revisão
+editorial aprovada, documentada em [Investigação editorial](REVISAO_ESTRATEGIAS_LIBRAS.md).
+
+- `ReadArticle.tsx` usa uma coluna central de largura fluida, limitada a
+  52 rem (832 px com fonte raiz de 16 px), com margens internas de 16 px em
+  celulares, 24 px a partir de 640 px e 32 px a partir de 1024 px.
+  O corpo usa a tipografia de leitura base (16 px) e passa à versão grande
+  (18 px) em telas maiores. Os títulos mantêm hierarquia e quebram linha.
+  Em 320 px, a largura interna esperada é 288 px, ante 224 px com o layout
+  anterior (`90vw` menos 64 px); cálculo estrutural, não medição em navegador.
+- `ArticleMarkdown.tsx` encapsula cada tabela GFM em uma região rotulada,
+  navegável por teclado, com rolagem horizontal local. O cabeçalho e o conteúdo
+  preservam a semântica de tabela e alinhamento das colunas. Células têm
+  padding confortável, largura mínima de 8 rem e quebra de texto; a indicação
+  de rolagem só aparece quando a região realmente extravasa (medida com
+  `ResizeObserver`). A página não precisa rolar lateralmente para ler uma tabela.
+- Links no corpo permanecem sublinhados e URLs longas podem quebrar. Links
+  internos relativos à raiz usam `Link` do React Router, preservando as queries
+  das aulas e a política de rolagem/histórico do Sinalize. Referências externas
+  continuam sendo links comuns, no mesmo separador/aba. Imagens respeitam
+  a largura disponível e mantêm a proporção.
+- O link “Voltar à lista de artigos” agora faz parte do leitor, fora da
+  tipografia do Markdown, com alvo mínimo de 44 px; não precisa ser inserido
+  manualmente em cada artigo. Links dentro de frases continuam inline para
+  não comprometer a leitura.
+- Cores, bordas e cabeçalhos de tabelas usam os tokens dos temas existentes.
+
+Validação automatizada: `npm run build`, `npm run check:ssg` e `npm run lint`
+aprovados na implementação inicial. Os testes conferem os dois artigos e as
+tabelas existentes (quatro inicialmente; cinco após a revisão editorial),
+incluindo o layout, os cabeçalhos, a região de rolagem com acesso por teclado,
+o CSS gerado, o link de retorno e os destinos internos cadastrados. O servidor
+de preview foi bloqueado pelo ambiente de execução (`EPERM`), portanto falta
+validar geometria, rolagem, foco e interação reais em navegador.
+
+Para validar visualmente, confira `/artigos`,
+`/artigos/por-onde-comecar-a-aprender-libras` e
+`/artigos/estrategias-para-aprender-libras` em ambos os temas:
+
+- [ ] Em 320/360/390 px, textos legíveis, sem extravasamento, e margens menores;
+  em tablets e desktop, coluna central de leitura sem linhas excessivamente longas.
+- [ ] Tabelas preservam cabeçalhos/linhas, com rolagem local somente quando
+  necessária; a indicação de rolagem acompanha a largura. As tabelas atuais
+  têm duas colunas. Para verificar três ou mais colunas, usar uma amostra
+  de teste temporária, sem acrescentar conteúdo fictício aos artigos.
+- [ ] Se uma tabela extravasar (por exemplo, com zoom ou fonte ampliada),
+  rolar por toque e teclado, sem deslocar lateralmente o restante da página.
+- [ ] Títulos longos e eventuais URLs da seção de referências quebram dentro
+  da coluna; os links
+  internos das aulas mantêm os parâmetros e levam ao topo da página de destino.
+- [ ] Link de retorno fácil de tocar, foco visível, zoom/fonte ampliada e
+  convivência com VLibras nas orientações vertical e horizontal.
 
 ## Checklist de validação visual
 
