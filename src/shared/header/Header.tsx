@@ -32,18 +32,17 @@ function Header() {
     const { theme, preference, updatePreference } = useTheme();
 
     return (
-        <header className="relative bg-surface shadow-[0_2px_4px_rgba(0,0,0,0.02)] py-5 px-16 flex justify-center items-center border-b border-edge-subtle">
-            <Link to="/" className="no-underline">
-                <div className="text-3xl font-extrabold text-brand-logo tracking-[-0.5px] flex items-center gap-2">
-                    <span>🤟</span> Sinalize!
-                </div>
+        <header className="site-header bg-surface shadow-[0_2px_4px_rgba(0,0,0,0.02)] grid grid-cols-[minmax(0,1fr)_auto] min-[22.5rem]:grid-cols-[minmax(2.75rem,1fr)_minmax(0,auto)_minmax(2.75rem,1fr)] items-center gap-2 px-3 sm:px-6 py-3 sm:py-5 border-b border-edge-subtle">
+            <Link to="/" className="site-logo col-start-1 justify-self-start min-[22.5rem]:col-start-2 min-[22.5rem]:justify-self-center min-h-11 min-w-0 max-w-full flex items-center justify-center gap-2 no-underline text-2xl sm:text-3xl font-extrabold text-brand-logo tracking-[-0.5px] leading-tight" aria-label="Sinalize! — Início">
+                <span className="shrink-0" aria-hidden="true">🤟</span>
+                <span className="min-w-0 wrap-anywhere">Sinalize!</span>
             </Link>
             <label
-                className="absolute right-3 sm:right-6 flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-edge bg-surface px-3 text-brand hover:bg-brand-soft hover:border-brand focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand transition-colors duration-200"
+                className="theme-control relative col-start-2 min-[22.5rem]:col-start-3 justify-self-end flex min-h-11 min-w-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-edge bg-surface px-2 sm:px-3 py-2 text-brand hover:bg-brand-soft hover:border-brand focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand transition-colors duration-200 motion-reduce:transition-none"
             >
                 <ThemeIcon preference={preference} />
-                <span aria-hidden="true" className="hidden sm:inline text-sm font-medium">{THEME_LABELS[preference]}</span>
-                <svg aria-hidden="true" className="hidden h-4 w-4 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <span aria-hidden="true" className="hidden sm:inline min-w-0 wrap-anywhere text-sm font-medium">{THEME_LABELS[preference]}</span>
+                <svg aria-hidden="true" className="hidden h-4 w-4 shrink-0 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m6 9 6 6 6-6" />
                 </svg>
                 <select
@@ -51,7 +50,7 @@ function Header() {
                     title={`Tema: ${THEME_LABELS[preference]}${preference === 'system' ? ` (${THEME_LABELS[theme]})` : ''}`}
                     value={preference}
                     onChange={(event) => updatePreference(event.target.value as ThemePreference)}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    className="absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
                 >
                     <option value="light">Claro</option>
                     <option value="dark">Escuro</option>

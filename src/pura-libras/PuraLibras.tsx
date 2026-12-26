@@ -49,18 +49,20 @@ function PuraLibras() {
     };
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4">
+        <div className="pura-libras-library w-full min-w-0 max-w-7xl mx-auto">
             {/* Seção de Filtros */}
-            <div className="mb-8">
-                <h2 className="text-xl font-bold text-ink mb-4">Filtrar por Tags:</h2>
-                <div className="flex flex-wrap gap-3">
+            <section className="mb-5 sm:mb-8" aria-labelledby="video-filters-heading">
+                <h2 id="video-filters-heading" className="text-lg sm:text-xl font-bold text-ink mb-3 sm:mb-4">Filtrar por Tags:</h2>
+                <div className="flex flex-wrap gap-2 sm:gap-3">
                     {AVAILABLE_TAGS.map(tag => (
                         <button
                             key={tag}
+                            type="button"
+                            aria-pressed={selectedTags.includes(tag)}
                             onClick={() => toggleTag(tag)}
                             className={`
-                                px-6 py-3 rounded-full font-semibold text-sm
-                                transition-all duration-300 ease-in-out
+                                video-filter min-h-11 min-w-0 max-w-full wrap-anywhere px-4 sm:px-6 py-2.5 rounded-full font-semibold text-sm
+                                transition-colors duration-300 ease-in-out motion-reduce:transition-none
                                 border-2
                                 ${selectedTags.includes(tag)
                                     ? 'bg-brand-fill text-on-brand border-brand shadow-md'
@@ -72,58 +74,56 @@ function PuraLibras() {
                         </button>
                     ))}
                 </div>
-            </div>
+            </section>
 
             {/* Contador de Resultados */}
-            <div className="mb-6">
-                <p className="text-muted text-base">
+            <div className="mb-4 sm:mb-6">
+                <p className="text-muted text-base" role="status">
                     Mostrando <span className="font-bold text-brand">{videosToDisplay.length}</span> vídeo{videosToDisplay.length !== 1 ? 's' : ''}
                 </p>
             </div>
 
             {/* Grid de Vídeos */}
             {videosToDisplay.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {videosToDisplay.map((video, index) => (
+                <div className="curated-video-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+                    {videosToDisplay.map(video => (
                         <a
-                            key={index}
+                            key={video.videoUrl}
                             href={video.videoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group bg-surface border border-edge rounded-2xl overflow-hidden no-underline text-inherit transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-brand hover:shadow-lg"
+                            className="curated-video-card group min-w-0 bg-surface border border-edge rounded-2xl overflow-hidden no-underline text-inherit transition-[transform,translate,border-color,box-shadow] duration-300 ease-in-out motion-safe:hover:-translate-y-1 hover:border-brand hover:shadow-lg focus-visible:border-brand motion-reduce:transition-none"
                         >
-                            {/* Thumbnail com overlay */}
-                            <div className="relative overflow-hidden w-full h-48 bg-brand-soft">
+                            {/* Miniatura proporcional, sem cortar o enquadramento. */}
+                            <div className="curated-thumbnail relative overflow-hidden w-full aspect-video bg-brand-soft">
                                 <img
                                     src={getThumbnailUrl(video)}
-                                    alt={video.title}
+                                    alt=""
                                     referrerPolicy="no-referrer"
-                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 relative z-0"
+                                    className="w-full h-full object-contain"
                                 />
                                 {/* Badge de Duração */}
                                 <div className="absolute top-3 right-3 bg-badge text-badge-text text-xs font-bold py-1 px-3 rounded-full shadow-md z-20">
                                     {formatDuration(video.duration)}
                                 </div>
-                                {/* Ícone de Play no hover */}
-                                <div className="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center z-10">
-                                    <div className="w-16 h-16 rounded-full bg-brand-fill flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform scale-75 group-hover:scale-100">
-                                        <svg className="w-8 h-8 text-on-brand ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M8 5v14l11-7z"/>
-                                        </svg>
-                                    </div>
+                                {/* A ação também deve ser perceptível sem hover. */}
+                                <div className="absolute bottom-3 left-3 size-10 rounded-full bg-brand-fill flex items-center justify-center pointer-events-none" aria-hidden="true">
+                                    <svg className="w-6 h-6 text-on-brand ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
                                 </div>
                             </div>
 
                             {/* Conteúdo do Card */}
-                            <div className="p-5">
+                            <div className="min-w-0 p-4 sm:p-5">
                                 {/* Título */}
-                                <h3 className="font-bold text-lg text-ink mb-3 line-clamp-2 group-hover:text-brand transition-colors duration-300">
+                                <h3 className="font-bold text-base sm:text-lg leading-snug text-ink mb-3 wrap-anywhere group-hover:text-brand group-focus-visible:text-brand transition-colors duration-300 motion-reduce:transition-none">
                                     {video.title}
                                 </h3>
 
                                 {/* Badge da Plataforma */}
                                 <div className="mb-3">
-                                    <span className="inline-block bg-brand-soft text-brand text-xs font-semibold py-1 px-3 rounded-full">
+                                    <span className="inline-block max-w-full wrap-anywhere bg-brand-soft text-brand text-xs font-semibold py-1 px-3 rounded-full">
                                         {video.app}
                                     </span>
                                 </div>
@@ -133,7 +133,7 @@ function PuraLibras() {
                                     {video.tags.map((tag, tagIndex) => (
                                         <span
                                             key={tagIndex}
-                                            className="inline-block bg-brand-fill text-on-brand text-xs py-1 px-2 rounded"
+                                            className="inline-block max-w-full wrap-anywhere bg-brand-fill text-on-brand text-xs py-1 px-2 rounded"
                                         >
                                             {tag}
                                         </span>
@@ -145,8 +145,8 @@ function PuraLibras() {
                 </div>
             ) : (
                 // Estado Vazio
-                <div className="bg-surface border border-edge rounded-2xl p-12 text-center">
-                    <div className="text-6xl mb-4">🎥</div>
+                <div className="bg-surface border border-edge rounded-2xl p-5 sm:p-12 text-center">
+                    <div className="text-5xl sm:text-6xl mb-4" aria-hidden="true">🎥</div>
                     <h3 className="text-xl font-bold text-ink mb-2">
                         Nenhum vídeo encontrado
                     </h3>

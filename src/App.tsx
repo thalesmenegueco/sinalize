@@ -20,8 +20,7 @@ function App() {
     <ThemeProvider>
       <SeoMetadata />
       <RouteScroll />
-      <main>
-        <Routes>
+      <Routes>
           <Route path={paths.home} element={<HomePage />} />
           <Route path={paths.courses} element={<CoursesPage />} />
           <Route path={paths.dictionary} element={<DictionaryPage />} />
@@ -35,12 +34,11 @@ function App() {
           ))}
           <Route path="/classes" element={<LessonRoute />} />
           <Route path="/article" element={<LegacyArticleRedirect />} />
-          <Route path="*" element={<div className="p-8 text-center">
+          <Route path="*" element={<main className="px-4 py-8 sm:p-8 text-center">
             <h1 className="text-2xl font-bold">404 — Página não encontrada</h1>
-            <Link to={paths.home} className="text-brand underline">Voltar ao início</Link>
-          </div>} />
-        </Routes>
-      </main>
+            <Link to={paths.home} className="inline-flex min-h-11 items-center text-brand underline underline-offset-4">Voltar ao início</Link>
+          </main>} />
+      </Routes>
     </ThemeProvider>
   )
 }

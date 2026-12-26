@@ -1,8 +1,11 @@
-/* --- Botão de Gatilho --- */
+/* Gatilho: texto pode quebrar sem encolher o ícone. */
 .video-trigger-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.5rem 1rem;
   background-color: var(--teal-light);
   color: var(--teal-main);
@@ -11,9 +14,13 @@
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
-  margin-bottom: 1rem;
-  margin-top: 1rem;
+  transition: background-color 0.2s, color 0.2s;
+  margin-block: 1rem;
+}
+
+.video-trigger-btn span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .video-trigger-btn:hover {
@@ -22,69 +29,90 @@
 }
 
 .play-icon {
+  flex: none;
   width: 20px;
   height: 20px;
 }
 
-/* --- Overlay do Modal --- */
-.video-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: var(--modal-overlay);
-  backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999; /* Garante que fique acima de tudo */
-  padding: 1rem; /* Margem segura para mobile */
+/* O dialog nativo fica acima da página, inclusive de widgets externos. */
+html:has(.video-modal-content[open]) {
+  overflow: hidden;
 }
 
-/* --- Conteúdo/Janela do Modal --- */
+.video-modal-content::backdrop {
+  background-color: var(--modal-overlay);
+  backdrop-filter: blur(4px);
+}
+
 .video-modal-content {
+  --modal-top: max(0.5rem, env(safe-area-inset-top));
+  --modal-right: max(0.5rem, env(safe-area-inset-right));
+  --modal-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  --modal-left: max(0.5rem, env(safe-area-inset-left));
+  position: fixed;
+  inset: var(--modal-top) var(--modal-right) var(--modal-bottom) var(--modal-left);
+  margin: auto;
+  padding: 0;
+  width: calc(100% - var(--modal-left) - var(--modal-right));
+  max-width: 800px;
+  height: fit-content;
+  /* Fallback para vh; dvh acompanha as barras móveis durante a rotação. */
+  max-height: calc(100vh - var(--modal-top) - var(--modal-bottom));
+  max-height: calc(100dvh - var(--modal-top) - var(--modal-bottom));
   background-color: var(--card-bg);
+  color: var(--text-main);
   border: 1px solid var(--border-color);
-  width: 100%;
-  max-width: 800px; /* Tamanho máximo para Desktop */
   border-radius: 12px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Não sobrescrever o display: none nativo enquanto fechado. */
+.video-modal-content[open] {
   display: flex;
   flex-direction: column;
   animation: modalFadeIn 0.3s ease-out;
 }
 
-/* --- Cabeçalho do Modal --- */
 .video-modal-header {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--border-color);
   background-color: var(--bg-color);
 }
 
 .video-modal-title {
+  min-width: 0;
   margin: 0;
   color: var(--text-main);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .video-close-btn {
+  flex: none;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.video-close-btn svg {
+  width: 24px;
+  height: 24px;
 }
 
 .video-close-btn:hover {
@@ -92,25 +120,43 @@
   color: var(--teal-main);
 }
 
-/* --- Container do Vídeo (Aspect Ratio) --- */
+/* Em telas baixas, a área do vídeo diminui antes de ocupar o espaço do
+   cabeçalho. Alturas extremas ou texto ampliado permitem rolagem interna. */
 .video-wrapper {
   position: relative;
+  flex: 0 1 auto;
+  min-height: 6rem;
   width: 100%;
-  aspect-ratio: 16 / 9; /* Otimizado nativamente para formato de vídeo */
+  aspect-ratio: 16 / 9;
   background-color: #000;
 }
 
 .video-element {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain; /* Garante que o vídeo não seja cortado e mantenha a proporção real */
+  object-fit: contain;
   background-color: #000;
 }
 
-/* Animação suave de entrada */
+@media (min-width: 640px) and (min-height: 481px) {
+  .video-modal-content {
+    --modal-top: max(1rem, env(safe-area-inset-top));
+    --modal-right: max(1rem, env(safe-area-inset-right));
+    --modal-bottom: max(1rem, env(safe-area-inset-bottom));
+    --modal-left: max(1rem, env(safe-area-inset-left));
+  }
+
+  .video-modal-header {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .video-modal-title {
+    font-size: 1.1rem;
+  }
+}
+
 @keyframes modalFadeIn {
   from {
     opacity: 0;
@@ -119,5 +165,16 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-modal-content[open] {
+    animation: none;
+  }
+
+  .video-trigger-btn,
+  .video-close-btn {
+    transition: none;
   }
 }

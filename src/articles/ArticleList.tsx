@@ -5,7 +5,7 @@ import { articlePath } from "../routes/paths"
 
 function ArticleList() {
     return (
-        <section className="flex w-full max-w-2xl flex-col" aria-label="Lista de artigos">
+        <section className="flex w-full min-w-0 max-w-2xl flex-col" aria-label="Lista de artigos">
             {articles.map(({ slug, title, description, icon }) => (
                 <NavCard
                     key={slug}

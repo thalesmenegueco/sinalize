@@ -67,6 +67,9 @@ const assertPage = (file, url, expected) => {
     assert.ok(html.includes(`data-prerendered-path="${url.replaceAll('&', '&amp;')}"`), `Identidade inválida: ${url}`);
     assert.ok(html.includes('<h1'), `H1 ausente: ${url}`);
     assert.ok(html.includes(expected), `Conteúdo ausente: ${url}`);
+    // RESP-06: um único landmark main, separado do cabeçalho e rodapé.
+    assert.equal((html.match(/<main\b/g) ?? []).length, 1, `Landmark principal duplicado ou ausente: ${url}`);
+    assert.match(html, /<header\b[^>]*class="site-header[^"]*"[^>]*>[\s\S]*?<\/header><main\b[\s\S]*?<\/main><footer\b/, `Estrutura global incorreta: ${url}`);
     assertSeo(html, url);
     // Os arquivos de JS e CSS precisam pertencer ao build do cliente.
     for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
@@ -75,10 +78,10 @@ const assertPage = (file, url, expected) => {
     return html;
 };
 
-assertPage('index.html', '/', 'Aprenda Libras na Prática');
+const homePage = assertPage('index.html', '/', 'Aprenda Libras na Prática');
 const coursesPage = assertPage('cursos.html', '/cursos', 'Primeiros Sinais');
 const dictionaryPage = assertPage('dicionario.html', '/dicionario', 'Qual palavra você quer aprender a sinalizar?');
-assertPage('pura-libras.html', '/pura-libras', 'Biblioteca de vídeos curados em Libras');
+const puraLibrasPage = assertPage('pura-libras.html', '/pura-libras', 'Biblioteca de vídeos curados em Libras');
 const articleList = assertPage('artigos.html', '/artigos', 'Por onde começar a aprender Libras?');
 const articleUrls = [...new Set([...articleList.matchAll(/href="(\/artigos\/[a-z0-9-]+)"/g)].map(match => match[1]))];
 const articlePages = new Map();
@@ -100,6 +103,136 @@ const hasClasses = (attributes, classes, context) => {
     const tokens = (attributes.class ?? '').split(/\s+/);
     for (const token of classes) assert.ok(tokens.includes(token), `Classe ausente (${token}): ${context}`);
 };
+
+// RESP-06: cabeçalho em fluxo/grid, tema e logo independentes, introdução
+// adaptável e alvos de toque nos links globais.
+const assertSharedLayout = (html, context, hasPageIntro = true) => {
+    const header = html.match(/<header\b([^>]*class="site-header[^"]*"[^>]*)>([\s\S]*?)<\/header>/);
+    assert.ok(header, `Cabeçalho ausente: ${context}`);
+    hasClasses(parseAttributes(header[1]), ['grid', 'grid-cols-[minmax(0,1fr)_auto]', 'min-[22.5rem]:grid-cols-[minmax(2.75rem,1fr)_minmax(0,auto)_minmax(2.75rem,1fr)]', 'px-3', 'sm:px-6', 'py-3', 'sm:py-5'], context);
+    const logo = parseAttributes(header[2].match(/<a\b([^>]*class="site-logo[^"]*"[^>]*)>/)?.[1] ?? '');
+    assert.equal(logo.href, '/');
+    hasClasses(logo, ['min-h-11', 'min-w-0', 'text-2xl', 'sm:text-3xl'], context);
+    const theme = parseAttributes(header[2].match(/<label\b([^>]*class="theme-control[^"]*"[^>]*)>/)?.[1] ?? '');
+    hasClasses(theme, ['relative', 'min-h-11', 'min-w-11', 'max-w-full'], context);
+    assert.ok(!theme.class.split(/\s+/).includes('absolute'), `Seletor de tema fora do fluxo: ${context}`);
+    const select = header[2].match(/<select\b([^>]*)>([\s\S]*?)<\/select>/);
+    assert.ok(select);
+    assert.equal(parseAttributes(select[1])['aria-label'], 'Tema de aparência');
+    assert.deepEqual([...select[2].matchAll(/<option\b([^>]*)>/g)].map(([, attrs]) => parseAttributes(attrs).value), ['light', 'dark', 'system']);
+    assert.match(select[2], /<option value="light" selected="">Claro<\/option>/);
+    const footer = html.match(/<footer\b([^>]*class="site-footer[^"]*"[^>]*)>([\s\S]*?)<\/footer>/);
+    assert.ok(footer);
+    hasClasses(parseAttributes(footer[1]), ['mt-8', 'sm:mt-16', 'wrap-anywhere'], context);
+    const repoLink = parseAttributes(footer[2].match(/<a\b([^>]*)>/)?.[1] ?? '');
+    hasClasses(repoLink, ['inline-flex', 'min-h-11', 'underline'], context);
+    assert.equal(repoLink.href, 'https://github.com/thalesmenegueco/sinalize');
+    if (hasPageIntro) {
+        const main = parseAttributes(html.match(/<main\b([^>]*class="page-content[^"]*"[^>]*)>/)?.[1] ?? '');
+        hasClasses(main, ['min-w-0', 'px-4', 'py-8', 'sm:py-12', 'lg:py-16'], context);
+        const intro = html.match(/<section\b([^>]*class="page-intro[^"]*"[^>]*)>([\s\S]*?)<\/section>/);
+        assert.ok(intro);
+        hasClasses(parseAttributes(intro[1]), ['w-full', 'min-w-0', 'mb-4', 'sm:mb-8'], context);
+        hasClasses(parseAttributes(intro[2].match(/<h1\b([^>]*)>/)?.[1] ?? ''), ['text-3xl', 'sm:text-4xl', 'lg:text-[2.5rem]', 'wrap-anywhere'], context);
+        const icon = parseAttributes(intro[2].match(/<img\b([^>]*)>/)?.[1] ?? '');
+        assert.equal(icon.width, '64');
+        assert.equal(icon.height, '64');
+        hasClasses(icon, ['object-contain'], context);
+    }
+};
+for (const [html, url] of [[homePage, '/'], [coursesPage, '/cursos'], [dictionaryPage, '/dicionario'], [articleList, '/artigos'], [puraLibrasPage, '/pura-libras']]) {
+    assertSharedLayout(html, url);
+}
+for (const [url, html] of articlePages) assertSharedLayout(html, url, false);
+
+const navCards = html => [...html.matchAll(/<a\b([^>]*class="[^"]*\bnav-card\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/g)];
+const homeCards = navCards(homePage);
+assert.deepEqual(homeCards.map(([, attrs]) => parseAttributes(attrs).href), ['/cursos', '/dicionario', '/artigos', '/pura-libras']);
+const homeGrid = parseAttributes(homePage.match(/<section\b([^>]*class="home-navigation[^"]*"[^>]*)>/)?.[1] ?? '');
+hasClasses(homeGrid, ['grid-cols-1', 'sm:grid-cols-2', 'min-w-0', 'gap-4', 'sm:gap-8'], '/');
+const articleCards = navCards(articleList);
+assert.equal(articleCards.length, articleUrls.length);
+for (const [, attrs] of articleCards) hasClasses(parseAttributes(attrs), ['my-3', 'border-edge-strong'], '/artigos');
+const dictionaryCards = navCards(dictionaryPage);
+assert.deepEqual(dictionaryCards.map(([, attrs]) => parseAttributes(attrs).href), ['https://dicionario.ines.gov.br/']);
+for (const [, attrs, body] of [...homeCards, ...articleCards, ...dictionaryCards]) {
+    hasClasses(parseAttributes(attrs), ['min-h-11', 'min-w-0', 'max-w-full', 'px-4', 'sm:px-8', 'transition-[transform,translate,border-color]', 'motion-safe:hover:-translate-y-1.25', 'motion-reduce:transition-none'], 'NavCard');
+    const badge = parseAttributes(body.match(/<div\b([^>]*class="nav-card-badge[^"]*"[^>]*)>/)?.[1] ?? '');
+    hasClasses(badge, ['-mt-3', 'max-w-full', 'wrap-anywhere'], 'Badge em fluxo');
+    assert.ok(!badge.class.split(/\s+/).includes('absolute'));
+    hasClasses(parseAttributes(body.match(/<h2\b([^>]*)>/)?.[1] ?? ''), ['text-xl', 'sm:text-2xl', 'wrap-anywhere'], 'Título do card');
+}
+const futureCards = [...dictionaryPage.matchAll(/<div\b([^>]*class="future-feature-card[^"]*"[^>]*)>/g)];
+assert.equal(futureCards.length, 2);
+for (const [, attrs] of futureCards) hasClasses(parseAttributes(attrs), ['min-h-24', 'sm:min-h-32', 'min-w-0'], 'Recurso futuro');
+
+// Biblioteca: filtros com estado acessível e cards que permitem títulos
+// completos, sem altura fixa na miniatura ou recorte da imagem.
+const filters = [...puraLibrasPage.matchAll(/<button\b([^>]*class="\s*video-filter[^"]*"[^>]*)>([^<]+)<\/button>/g)];
+assert.deepEqual(filters.map(([, , label]) => label.trim()), ['Com Legenda', 'Mão Surd@', 'Com Áudio']);
+for (const [, attrs] of filters) {
+    const filter = parseAttributes(attrs);
+    assert.equal(filter.type, 'button');
+    assert.equal(filter['aria-pressed'], 'false');
+    hasClasses(filter, ['min-h-11', 'max-w-full', 'wrap-anywhere'], 'Filtro da biblioteca');
+}
+assert.match(puraLibrasPage, /<p\b[^>]*role="status"[^>]*>Mostrando/);
+const curatedGrid = parseAttributes(puraLibrasPage.match(/<div\b([^>]*class="curated-video-grid[^"]*"[^>]*)>/)?.[1] ?? '');
+hasClasses(curatedGrid, ['grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3'], '/pura-libras');
+const curated = JSON.parse(readFileSync('src/assets/curated_videos.json', 'utf8'));
+const curatedCards = [...puraLibrasPage.matchAll(/<a\b([^>]*class="curated-video-card[^"]*"[^>]*)>([\s\S]*?)<\/a>/g)];
+assert.deepEqual(curatedCards.map(([, attrs]) => parseAttributes(attrs).href), curated.map(video => video.videoUrl));
+for (const [index, [, attrs, body]] of curatedCards.entries()) {
+    assert.equal(parseAttributes(attrs).target, '_blank');
+    const thumbnail = parseAttributes(body.match(/<div\b([^>]*class="curated-thumbnail[^"]*"[^>]*)>/)?.[1] ?? '');
+    hasClasses(thumbnail, ['aspect-video'], 'Miniatura da biblioteca');
+    const image = parseAttributes(body.match(/<img\b([^>]*)>/)?.[1] ?? '');
+    hasClasses(image, ['object-contain'], 'Miniatura da biblioteca');
+    const heading = body.match(/<h3\b([^>]*)>([^<]+)<\/h3>/);
+    assert.ok(heading);
+    assert.equal(unescapeHtml(heading[2]), curated[index].title);
+    hasClasses(parseAttributes(heading[1]), ['wrap-anywhere', 'text-base', 'sm:text-lg'], 'Título de vídeo');
+    assert.ok(!heading[1].includes('line-clamp'));
+}
+
+// RESP-05: os diálogos começam fechados e sem carregar os vídeos explicativos.
+// Cada gatilho aponta para seu próprio dialog e título, inclusive nas aulas
+// que possuem dois vídeos de ajuda.
+const assertVideoExplainers = (html, count, context) => {
+    const triggers = [...html.matchAll(/<button\b([^>]*class="video-trigger-btn"[^>]*)>([\s\S]*?)<\/button>/g)];
+    const dialogs = [...html.matchAll(/<dialog\b([^>]*class="video-modal-content"[^>]*)>([\s\S]*?)<\/dialog>/g)];
+    assert.equal(triggers.length, count, `Gatilhos de ajuda incorretos: ${context}`);
+    assert.equal(dialogs.length, count, `Diálogos de ajuda incorretos: ${context}`);
+    const ids = new Set();
+    for (const [index, [, attrs, body]] of dialogs.entries()) {
+        const dialog = parseAttributes(attrs);
+        const trigger = parseAttributes(triggers[index][1]);
+        assert.ok(dialog.id && !ids.has(dialog.id), `ID do diálogo duplicado ou ausente: ${context}`);
+        ids.add(dialog.id);
+        assert.equal(trigger.type, 'button');
+        assert.equal(trigger['aria-haspopup'], 'dialog');
+        assert.equal(trigger['aria-controls'], dialog.id);
+        assert.equal(trigger['aria-expanded'], 'false');
+        assert.match(triggers[index][2], /<span>[^<]+<\/span>/);
+        assert.equal(dialog['aria-modal'], 'true');
+        assert.ok(!/\sopen(?:\s|=|$)/.test(attrs), `Diálogo aberto antes da interação: ${context}`);
+        const heading = body.match(/<h3\b([^>]*)>([^<]+)<\/h3>/);
+        assert.ok(heading && heading[2].trim(), `Título do diálogo ausente: ${context}`);
+        assert.equal(dialog['aria-labelledby'], parseAttributes(heading[1]).id);
+        assert.ok(dialog['aria-labelledby'] && !ids.has(dialog['aria-labelledby']));
+        ids.add(dialog['aria-labelledby']);
+        const close = parseAttributes(body.match(/<button\b([^>]*class="video-close-btn"[^>]*)>/)?.[1] ?? '');
+        assert.equal(close['aria-label'], 'Fechar vídeo');
+        assert.equal(close.type, 'button');
+        assert.match(body, /<div class="video-wrapper"><\/div>/);
+        assert.ok(!body.includes('<video'), `Vídeo explicativo carregado antes da abertura: ${context}`);
+    }
+    assert.ok(!html.includes('/how-to_videos/'), `URL de mídia explicativa no HTML estático: ${context}`);
+};
+assertVideoExplainers(homePage, 1, '/');
+assertVideoExplainers(coursesPage, 1, '/cursos');
+assertVideoExplainers(dictionaryPage, 1, '/dicionario');
+assertVideoExplainers(articleList, 0, '/artigos');
 
 // RESP-04: a coluna de leitura, a navegação e a estrutura semântica das
 // tabelas são compartilhadas por todos os artigos, inclusive no HTML estático.
@@ -140,6 +273,31 @@ assert.ok(articleCss, 'CSS dos artigos ausente');
 const articleStyles = read(articleCss.slice(1));
 assert.match(articleStyles, /\.article-table-scroll\{[^}]*overflow-x:auto/);
 assert.match(articleStyles, /\.article-content a\{[^}]*overflow-wrap:anywhere/);
+// Limites de largura/altura (incluindo altura dinâmica), redução do vídeo
+// sem cortes, cabeçalho não encolhível, alvos de toque e movimento reduzido.
+const modalRule = selector => {
+    const body = articleStyles.split(selector + '{')[1]?.split('}')[0];
+    assert.ok(body, `Regra CSS ausente: ${selector}`);
+    return body;
+};
+const modalStyles = modalRule('.video-modal-content');
+assert.match(modalStyles, /max-width:800px/);
+assert.match(modalStyles, /max-height:calc\(100vh[^;]*\)/);
+assert.match(modalStyles, /max-height:calc\(100dvh[^;]*\)/);
+assert.match(modalStyles, /overflow:auto/);
+assert.match(modalStyles, /env\(safe-area-inset-(top|bottom)\)/);
+assert.doesNotMatch(modalStyles, /display:flex/);
+assert.match(modalRule('.video-modal-content[open]'), /display:flex/);
+assert.match(modalRule('html:has(.video-modal-content[open])'), /overflow:hidden/);
+assert.match(modalRule('.video-modal-header'), /flex:none/);
+assert.match(modalRule('.video-modal-title'), /overflow-wrap:anywhere/);
+assert.match(modalRule('.video-wrapper'), /aspect-ratio:16\s*\/\s*9/);
+assert.match(modalRule('.video-wrapper'), /flex:0 (?:1 )?auto/);
+assert.match(modalRule('.video-element'), /object-fit:contain/);
+assert.match(modalRule('.video-trigger-btn'), /min-height:44px/);
+assert.match(modalRule('.video-close-btn'), /width:44px/);
+assert.match(modalRule('.video-close-btn'), /height:44px/);
+assert.match(articleStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)\{\.video-modal-content\[open\]\{animation:none/);
 
 // RESP-03: a busca ocupa a largura útil, sem reservar uma tela vazia. O
 // formulário empilha os controles no celular e usa uma linha no tablet/desktop.
@@ -203,6 +361,8 @@ const lessons = modules.flatMap(module => module.classes.map(lesson => ({
 for (const lesson of lessons) {
     const url = `/aulas?modulo=${lesson.moduleId}&video=${lesson.videoId}`;
     const html = assertPage(`_ssg/aulas/${lesson.moduleId}/${lesson.videoId}.html`, url, lesson.videoName);
+    assertSharedLayout(html, url);
+    assertVideoExplainers(html, 2, url);
     const videoFilename = lesson.videoFilename ?? `${lesson.videoId}.mp4`;
     const lessonSrc = `https://pub-53c058da4b9543a8b580f5adffb6a867.r2.dev/classes_videos/${encodeURIComponent(videoFilename)}`;
     assert.ok(html.includes(lessonSrc), `Vídeo incorreto: ${url}`);
@@ -447,4 +607,4 @@ assert.equal(mapRequest('/sitemap.xml'), '/sitemap.xml');
 assert.equal(mapRequest('/robots.txt'), '/robots.txt');
 assert.ok(!deployment.rewrites.some(rule => rule.source === '/(.*)'), 'Não reescrever páginas públicas para a home');
 
-console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt e estrutura responsiva dos cursos, flashcards, dicionário e artigos verificados.`);
+console.log(`[SSG/SEO] ${pageHeads.size} páginas: conteúdo, assets, rotas, fallback legado, metadados, sincronização do head, sitemap, robots.txt, estrutura responsiva e elementos compartilhados verificados (RESP-01 a RESP-06).`);

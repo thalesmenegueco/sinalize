@@ -23,9 +23,9 @@ são especialmente importantes.
 | RESP-01 | Flashcards: dimensões, tipografia e controles | Alta | Implementada e aprovada pelo usuário |
 | RESP-02 | Cards e vídeos dos cursos | Alta | Implementada e aprovada; refinamento de hierarquia aguardando validação |
 | RESP-03 | Busca do dicionário | Alta | Implementada e aprovada pelo usuário |
-| RESP-04 | Margens, tabelas e links dos artigos | Média | Implementada; aguardando validação visual e interativa |
-| RESP-05 | Modais de vídeo em orientação horizontal | Média | Pendente |
-| RESP-06 | Espaçamento, tipografia e alvos de toque gerais | Média | Pendente |
+| RESP-04 | Margens, tabelas e links dos artigos | Média | Implementada e aprovada pelo usuário |
+| RESP-05 | Modais de vídeo em orientação horizontal | Média | Implementada e aprovada pelo usuário |
+| RESP-06 | Espaçamento, tipografia e alvos de toque gerais | Média | Implementada; aguardando validação visual e interativa |
 
 ## RESP-01 — Flashcards
 
@@ -189,6 +189,7 @@ e transições anteriormente aprovados. Na implementação inicial, o conteúdo 
 apenas o link inicial de retorno passou a ser renderizado pela interface.
 Posteriormente, o artigo Estratégias para Aprender Libras recebeu a revisão
 editorial aprovada, documentada em [Investigação editorial](REVISAO_ESTRATEGIAS_LIBRAS.md).
+A implementação de responsividade foi aprovada pelo usuário em 26/12/2026.
 
 - `ReadArticle.tsx` usa uma coluna central de largura fluida, limitada a
   52 rem (832 px com fonte raiz de 16 px), com margens internas de 16 px em
@@ -239,6 +240,135 @@ Para validar visualmente, confira `/artigos`,
   internos das aulas mantêm os parâmetros e levam ao topo da página de destino.
 - [ ] Link de retorno fácil de tocar, foco visível, zoom/fonte ampliada e
   convivência com VLibras nas orientações vertical e horizontal.
+
+## RESP-05 — Modais de vídeo em orientação horizontal
+
+Implementada em 26/12/2026 no componente compartilhado
+`src/shared/video-explainer/VideoExplainer.tsx` e em seu CSS. Aplica-se à
+home, aos cursos, ao dicionário e aos dois vídeos explicativos da página de
+aula. Mantém os textos dos gatilhos, os títulos e as URLs de mídia existentes.
+Aprovada pelo usuário em 26/12/2026.
+
+- O modal tem largura fluida, limite de 800 px e altura máxima baseada no
+  viewport dinâmico (`100dvh`, com fallback para `100vh`). As margens respeitam
+  as áreas seguras do dispositivo. Em telas baixas, inclusive celulares
+  deitados, o cabeçalho não encolhe: a área de mídia se adapta ao espaço
+  restante. Em alturas extremas ou com texto ampliado, o próprio modal pode
+  rolar; não é necessário rolar a página por trás.
+- O player tem proporção preferencial 16:9, mas pode reduzir sua altura.
+  `object-fit: contain` mantém o enquadramento integral dos sinais. Controles
+  nativos, autoplay e reprodução inline foram preservados. O elemento de vídeo
+  só é montado ao abrir o modal e é removido ao fechar.
+- Os botões de abrir e fechar têm pelo menos 44 px de altura; o de fechar
+  tem também 44 px de largura, não encolhe se o título quebrar linha e
+  contém um ícone de 24 px. Os gatilhos permitem quebra de texto.
+- O diálogo nativo (`<dialog>` aberto com `showModal()`) substitui o overlay
+  manual. O título está associado ao diálogo por ID único, e cada gatilho
+  identifica seu próprio diálogo. O foco inicial vai ao botão de fechar,
+  a página de fundo fica inerte e o navegador devolve o foco ao gatilho ao
+  fechar. O modal pode ser fechado pelo botão, Escape ou clique iniciado
+  e concluído fora da janela. Arrastar a partir do player não fecha o vídeo.
+- A rolagem do fundo é bloqueada somente enquanto houver um diálogo aberto,
+  sem alterações persistentes de estilo inline. A camada superior nativa
+  evita que o VLibras encubra os controles do modal. Os temas existentes
+  são preservados e o movimento reduzido desativa a animação.
+
+Validação automatizada: `npm run build`, `npm run check:ssg` e `npm run lint`.
+O teste SSG confere os gatilhos, a associação entre cada diálogo e seu título,
+o estado fechado sem mídia carregada e as regras CSS de dimensões, proporção,
+alvos de toque e movimento reduzido. A geometria e interação em navegador
+permanecem pendentes: a abertura da porta do preview foi bloqueada pelo
+ambiente de execução (`EPERM`).
+
+Para validar visualmente na home, em `/cursos`, `/dicionario` e
+`/aulas?modulo=2&video=108`, nos temas claro e escuro:
+
+- [ ] Testar 320/360/390 px no modo vertical e 568×320, 667×375 e 844×390 px
+  na horizontal, além de tablets; girar o celular com o modal já aberto.
+- [ ] Cabeçalho, botão de fechar, vídeo e controles nativos visíveis; imagem
+  sem cortes de sinais, com barras de preenchimento quando necessário.
+- [ ] Com zoom ou fonte ampliada, títulos quebram linha e, se necessário,
+  a janela rola internamente sem cortar o acesso aos controles.
+- [ ] Abrir, pausar, retomar e fechar; confirmar que a reprodução cessa e
+  que reabrir o mesmo vídeo ou abrir o outro vídeo explicativo da aula
+  funciona. Conferir também a tela cheia e o retorno à reprodução inline.
+- [ ] Fechar por botão, Escape e toque/clique fora, sem fechar ao usar ou
+  arrastar controles do player. Conferir foco inicial, Tab/Shift+Tab e o
+  retorno do foco ao gatilho correto.
+- [ ] VLibras não sobrepõe a janela; página de fundo não rola durante a
+  exibição e volta a ser interativa na posição anterior após fechar.
+  Conferir também a preferência de movimento reduzido.
+
+## RESP-06 — Espaçamento, tipografia e alvos de toque gerais
+
+Implementada em 26/12/2026. Última etapa do plano aprovado: revisão dos
+componentes compartilhados e da biblioteca Pura Libras, que ainda não tinham
+recebido otimização específica. Foram mantidos as cores, os conteúdos,
+as URLs, os ícones das páginas (64 × 64 px), os filtros existentes e os
+players e atividades já validados.
+
+- **Cabeçalho:** logo e seletor de tema passam a ocupar colunas independentes
+  em uma grade, sem posicionamento absoluto do controle sobre a marca.
+  A marca fica centralizada quando há espaço (a partir de 22,5 rem de largura,
+  normalmente 360 px) e alinhada à esquerda nas telas mais estreitas, para
+  priorizar a separação dos dois controles. Ambos têm altura mínima de 44 px;
+  o seletor mantém área mínima de 44 px de largura, ícone compacto no celular
+  e as três opções de tema existentes.
+- **Introdução das páginas:** o espaçamento vertical do conteúdo passa a
+  32/48/64 px nos breakpoints mobile/sm/lg, em vez de 64 px fixos.
+  O título principal usa 30/36/40 px, e a descrição 16/18 px. A largura
+  disponível para o conteúdo continua com 16 px de margem interna de cada
+  lado. No leitor de artigos, a coluna e a tipografia da RESP-04 são mantidas.
+- **Cards de navegação:** uma coluna abaixo de 640 px na home, duas acima
+  desse breakpoint; o grid não impõe a largura mínima anterior de 280 px.
+  Cards têm padding horizontal de 16/32 px, títulos de 20/24 px e ícones
+  de 64/80 px. O badge permanece sobre a borda, mas participa do fluxo,
+  podendo ocupar mais de uma linha sem sobrepor o conteúdo. Mantêm-se
+  largura uniforme, bordas mais fortes e margens de 12 px na lista de
+  artigos. Conteúdo adicional de cards não depende mais do hover.
+- **Dicionário:** os cards de recursos futuros têm altura mínima, e não
+  fixa, com padding e espaçamento adaptáveis; o formulário e o player
+  da RESP-03 foram mantidos.
+- **Pura Libras:** remove a margem interna duplicada no celular. O grid
+  tem uma, duas ou três colunas conforme os breakpoints, e as miniaturas
+  reservam uma área 16:9 com `object-contain`, sem cortar a imagem.
+  Os títulos completos podem quebrar linha. Um pequeno ícone de reprodução
+  permanece visível sem hover, para tornar a ação perceptível em telas
+  de toque. Filtros têm altura mínima de 44 px, estado `aria-pressed` e
+  contador de resultados anunciado por leitores de tela; a lógica de
+  seleção e os destinos dos vídeos permanecem inalterados.
+- **Rodapé e páginas de erro:** link isolado para o repositório e links
+  de retorno passam a ter área de toque de pelo menos 44 px, com sublinhado
+  visível. O espaçamento do rodapé é menor no celular.
+- **Semântica e movimento:** cada página tem apenas uma região semântica
+  `main`, fora do cabeçalho e do rodapé, corrigindo regiões principais
+  aninhadas. Animações dos cards e transições dos componentes modificados
+  respeitam a preferência de movimento reduzido.
+
+Validação automatizada: `npm run build`, `npm run check:ssg` e `npm run lint`
+concluídos com sucesso.
+O teste SSG verifica a estrutura compartilhada nas 15 páginas públicas,
+o seletor de tema, o grid da home, os cards de navegação e recursos futuros,
+os filtros, títulos, miniaturas e links da biblioteca, além das regressões
+das RESP-01 a RESP-05 e SEO. O servidor de preview foi bloqueado novamente
+pelo ambiente de execução (`EPERM`), portanto a validação visual e interativa
+em navegador continua necessária.
+
+Checklist específico da RESP-06:
+
+- [ ] Em 320, 360 e 390 px, logo e seletor de tema não se sobrepõem; conferir
+  Claro, Escuro e Automático, toque, teclado e ampliação de texto.
+- [ ] Home e listagem de artigos sem rolagem horizontal: cards uniformes,
+  badges e títulos legíveis, animações suaves e foco visível.
+- [ ] Conferir a introdução e o rodapé das páginas de cursos, aulas,
+  dicionário, artigos e Pura Libras; nenhum componente previamente
+  aprovado deve perder largura útil ou mudar de comportamento.
+- [ ] Na biblioteca, verificar colunas nas larguras 320, 640, 768 e 1024 px,
+  títulos completos, miniaturas sem recorte e filtros por toque/teclado,
+  incluindo seleção e desmarcação de múltiplas tags.
+- [ ] Zoom/fonte ampliada, orientação horizontal, dois temas, movimento
+  reduzido e convivência com VLibras em todas as páginas, incluindo os
+  modais de explicação. Conferir restauração de rolagem e navegação entre rotas.
 
 ## Checklist de validação visual
 

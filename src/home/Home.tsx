@@ -7,7 +7,7 @@ function Home() {
 
     return (
         <>
-            <section className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-8 w-full max-w-200 mt-8">
+            <section className="home-navigation grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 w-full min-w-0 max-w-200 mt-4 sm:mt-8" aria-label="Explore o Sinalize">
 
                 <NavCard
                     title="Cursos"
