@@ -36,7 +36,7 @@ Lídia da Silva e Marianne Rossi Stumpf investigaram como 50 estudantes ouvintes
 
 Esses dados representam a autoavaliação do grupo estudado, e não uma medida objetiva de desempenho ou uma estimativa para todos os aprendizes de Libras. Tampouco indicam quanto da gramática corresponde às expressões faciais.
 
-**Experimente:** assista à [aula Pergunte + Expressão Facial](/aulas?modulo=1&video=103). Observe o rosto, as mãos e o corpo do sinalizante durante as perguntas. Reveja o vídeo procurando perceber como esses elementos se combinam, em vez de tentar memorizar somente os movimentos das mãos.
+**Experimente:** assista à [aula Pergunte + Expressão Facial](/aulas?modulo=1&video=103). Observe o rosto, as mãos e o corpo do sinalizante durante as perguntas. Reveja o vídeo procurando perceber como esses elementos se combinam, em vez de tentar memorizar somente os movimentos das mãos. Para praticar essa habilidade com mais profundidade, veja [Como desenvolver a compreensão visual em Libras?](/artigos/como-desenvolver-a-compreensao-visual-em-libras).
 
 ## 2. Combine estratégias de aprendizagem
 

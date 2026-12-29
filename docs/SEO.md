@@ -258,7 +258,7 @@ constituem avanços relevantes. Não repetir essas etapas somente por SEO.
 | SEO-05A | Alta | Confiabilidade e transparência editorial, página institucional Sobre o Sinalize!, procedência das fontes e critérios de revisão | Página institucional implementada localmente; conferência visual e editorial, validação linguística e procedência dos materiais pendentes |
 | SEO-05B | Alta | Enriquecimento semântico e didático das aulas: título principal específico e breve descrição do objetivo de cada aula | Pendente |
 | SEO-05C | Média-alta | Links internos contextuais entre artigos, cursos, aulas, dicionário e Pura Libras | Pendente; inserir apenas quando houver finalidade pedagógica |
-| SEO-05D | Média | Ampliar gradualmente o acervo, priorizando o agrupamento Aprendendo Libras do zero | Em andamento; quatro artigos no catálogo, os dois mais recentes pendentes de revisão e conferência visual |
+| SEO-05D | Média | Ampliar gradualmente o acervo, priorizando o agrupamento Aprendendo Libras do zero | Em andamento; cinco artigos no catálogo, todos aprovados pelo responsável |
 | SEO-05E | Contínua | Investigar intenções de pesquisa com base nas consultas e páginas do Search Console | Acompanhamento; dados ainda não consultados |
 
 ### SEO-05A — Transparência editorial
@@ -331,8 +331,12 @@ O terceiro artigo do agrupamento, **Como manter uma conversa sabendo poucos
 sinais?**, usa o catálogo existente e links contextuais para aulas e os dois
 artigos anteriores. O quarto artigo, **Libras não é português sinalizado**,
 introduz diferenças gramaticais e recursos visuais e espaciais, com links para
-aulas, biblioteca e artigos relacionados. A pauta seguinte é **Como desenvolver
-a compreensão visual em Libras?**.
+aulas, biblioteca e artigos relacionados. Em 29/12/2026, o responsável aprovou
+os quatro artigos existentes. O quinto artigo, **Como desenvolver a compreensão
+visual em Libras?**, também aprovado em 29/12/2026, complementa o agrupamento
+com uma prática de compreensão
+receptiva em três passagens, links para flashcards e Pura Libras. A próxima pauta
+do plano editorial é **A função das expressões faciais na Libras**.
 Consulte [o acompanhamento editorial](EDITORIAL_ARTIGOS.md#acompanhamento-da-expansão-seo-05d)
 para as pendências de revisão e de produção audiovisual.
 

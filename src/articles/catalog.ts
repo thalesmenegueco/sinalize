@@ -34,6 +34,13 @@ export const articles: Article[] = [
         icon: '🧩',
     },
     {
+        slug: 'como-desenvolver-a-compreensao-visual-em-libras',
+        filename: 'Como desenvolver a compreensão visual em Libras',
+        title: 'Como desenvolver a compreensão visual em Libras?',
+        description: 'Aprenda a acompanhar mensagens em Libras, identificar ideias e detalhes, e verificar sua compreensão com atividades em vídeo e flashcards.',
+        icon: '👁️',
+    },
+    {
         slug: 'estrategias-para-aprender-libras',
         filename: 'Estratégias para Aprender Libras',
         legacyNames: ['Estratégias para Aprender Libras'],

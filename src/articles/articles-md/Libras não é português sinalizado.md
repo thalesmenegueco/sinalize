@@ -64,7 +64,7 @@ Ao aprender um sinal pelo [dicionário](/dicionario), você amplia seu vocabulá
 
 O objetivo não é abandonar o português de uma hora para outra, mas começar a estabelecer uma ligação entre a intenção de comunicar e as formas de expressá-la em Libras.
 
-Se tiver dúvidas sobre como iniciar essa prática, veja [Por onde começar a aprender Libras?](/artigos/por-onde-comecar-a-aprender-libras). Depois, descubra [como manter uma conversa sabendo poucos sinais](/artigos/como-manter-uma-conversa-sabendo-poucos-sinais).
+Se tiver dúvidas sobre como iniciar essa prática, veja [Por onde começar a aprender Libras?](/artigos/por-onde-comecar-a-aprender-libras). Depois, descubra [como manter uma conversa sabendo poucos sinais](/artigos/como-manter-uma-conversa-sabendo-poucos-sinais). Para exercitar a compreensão de mensagens, veja [Como desenvolver a compreensão visual em Libras?](/artigos/como-desenvolver-a-compreensao-visual-em-libras).
 
 ---
 
