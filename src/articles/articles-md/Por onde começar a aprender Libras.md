@@ -12,7 +12,7 @@ E se fizéssemos o caminho contrário? Em vez de começar perguntando quantos si
 
 A Língua Brasileira de Sinais (Libras) é uma língua utilizada por comunidades surdas brasileiras. Ela tem estrutura linguística própria e se realiza principalmente por meio de recursos visuais, corporais e espaciais. [1]
 
-Isso significa que aprender Libras não é simplesmente descobrir o sinal correspondente a cada palavra do português. Você estará aprendendo novas maneiras de formular perguntas, descrever situações e organizar informações.
+Isso significa que aprender Libras não é simplesmente descobrir o sinal correspondente a cada palavra do português. Você estará aprendendo novas maneiras de formular perguntas, descrever situações e organizar informações. Veja por que [Libras não é português sinalizado](/artigos/libras-nao-e-portugues-sinalizado).
 
 Por exemplo, quando alguém sinaliza, suas mãos não são a única fonte de informação. A expressão facial, o olhar, os movimentos do corpo e o espaço ao redor também podem contribuir para o sentido da mensagem.
 
@@ -100,7 +100,7 @@ Você não precisa conhecer todos os sinais para começar a estudar comunicaçã
 
 Uma primeira meta não precisa ser “ser fluente em Libras”. Pode ser algo muito mais concreto: **conseguir apresentar-se e iniciar uma conversa simples em Libras**.
 
-[Comece pelo módulo Primeiros Sinais](/cursos) e avance no seu próprio ritmo.
+[Comece pelo módulo Primeiros Sinais](/cursos) e avance no seu próprio ritmo. Depois de aprender a se apresentar, veja [como manter uma conversa sabendo poucos sinais](/artigos/como-manter-uma-conversa-sabendo-poucos-sinais).
 
 ---
 

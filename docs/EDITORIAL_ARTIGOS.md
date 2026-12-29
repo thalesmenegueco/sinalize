@@ -101,6 +101,15 @@ O artigo existente, **Estratégias para Aprender Libras**, pertence principalmen
 
 Ao produzir os temas 4 e 8, verificar o artigo existente para complementar as estratégias disponíveis sem repetir conteúdo desnecessariamente.
 
+### Acompanhamento da expansão (SEO-05D)
+
+- Tema 1 — **Por onde começar a aprender Libras?**: integrado ao catálogo.
+- Tema 2 — **Como manter uma conversa sabendo poucos sinais?**: artigo integrado ao catálogo, com foco na interação, nos temas familiares e na compreensão mútua. O Quadro de Referência da Libras como L2 (UFSC, 2020, quadros 2 e 9) fundamenta o tratamento da interação no nível A1 e das estratégias de cooperação e esclarecimento. O texto aponta para demonstrações já cadastradas nos módulos 1 e 2 e para os artigos existentes; o artigo introdutório também remete ao novo conteúdo.
+- Tema 3 — **Libras não é português sinalizado**: integrado ao catálogo em 28/12/2026. Distingue vocabulário, ordem dos sinais, marcações não manuais e espaço, com base na Lei de Libras, no Letras Libras da UFSC e na *Gramática da Libras* (INES, 2023, volumes 1 e 2, obra com participação de professores-pesquisadores surdos). Propõe observação das aulas 103 e 107 e indica o vídeo temático de Gabriel Isaac já cadastrado em Pura Libras. O artigo introdutório remete à nova pauta.
+- Próxima pauta: **Como desenvolver a compreensão visual em Libras?** (verificar possíveis sobreposições com *Estratégias para Aprender Libras*).
+- Pendências do tema 2: revisão editorial e linguística pelo responsável, conferência dos vídeos referenciados e validação visual/teclado. Produzir e validar demonstrações em Libras para as intenções de pedir repetição, sinalização mais pausada e esclarecimento; enquanto não houver material adequado confirmado, o texto não apresenta glosas nem sinais inventados.
+- Pendências do tema 3: revisão editorial e linguística pelo responsável, conferência audiovisual das aulas e do vídeo da biblioteca, validação visual/teclado (o servidor local não pôde iniciar neste ambiente). Build, `check:ssg` (18 páginas, links internos, metadados e sitemap) e lint aprovados em 28/12/2026. Se forem produzidas demonstrações contrastivas, validar os exemplos com sinalizantes qualificados; o texto atual não inventa glosas nem apresenta frases em português como modelos de Libras.
+
 A revisão das alegações quantitativas de **Estratégias para Aprender Libras**
 está documentada em [Investigação editorial](REVISAO_ESTRATEGIAS_LIBRAS.md),
 com as referências verificadas e a proposta de substituição de números sem

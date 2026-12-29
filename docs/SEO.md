@@ -258,7 +258,7 @@ constituem avanços relevantes. Não repetir essas etapas somente por SEO.
 | SEO-05A | Alta | Confiabilidade e transparência editorial, página institucional Sobre o Sinalize!, procedência das fontes e critérios de revisão | Página institucional implementada localmente; conferência visual e editorial, validação linguística e procedência dos materiais pendentes |
 | SEO-05B | Alta | Enriquecimento semântico e didático das aulas: título principal específico e breve descrição do objetivo de cada aula | Pendente |
 | SEO-05C | Média-alta | Links internos contextuais entre artigos, cursos, aulas, dicionário e Pura Libras | Pendente; inserir apenas quando houver finalidade pedagógica |
-| SEO-05D | Média | Ampliar gradualmente o acervo, priorizando o agrupamento Aprendendo Libras do zero | Pendente |
+| SEO-05D | Média | Ampliar gradualmente o acervo, priorizando o agrupamento Aprendendo Libras do zero | Em andamento; quatro artigos no catálogo, os dois mais recentes pendentes de revisão e conferência visual |
 | SEO-05E | Contínua | Investigar intenções de pesquisa com base nas consultas e páginas do Search Console | Acompanhamento; dados ainda não consultados |
 
 ### SEO-05A — Transparência editorial
@@ -326,6 +326,15 @@ o que fazer quando não conheço um sinal. Refinar cada pauta com a diretriz
 editorial e fontes, evitando repetição entre artigos e construções não validadas.
 Criar páginas ou filtros de categoria apenas quando o tamanho e a diversidade
 do acervo justificarem a navegação adicional.
+
+O terceiro artigo do agrupamento, **Como manter uma conversa sabendo poucos
+sinais?**, usa o catálogo existente e links contextuais para aulas e os dois
+artigos anteriores. O quarto artigo, **Libras não é português sinalizado**,
+introduz diferenças gramaticais e recursos visuais e espaciais, com links para
+aulas, biblioteca e artigos relacionados. A pauta seguinte é **Como desenvolver
+a compreensão visual em Libras?**.
+Consulte [o acompanhamento editorial](EDITORIAL_ARTIGOS.md#acompanhamento-da-expansão-seo-05d)
+para as pendências de revisão e de produção audiovisual.
 
 ### SEO-05E — Intenções de pesquisa
 

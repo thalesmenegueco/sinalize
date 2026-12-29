@@ -20,6 +20,20 @@ export const articles: Article[] = [
         icon: '🧭',
     },
     {
+        slug: 'como-manter-uma-conversa-sabendo-poucos-sinais',
+        filename: 'Como manter uma conversa sabendo poucos sinais',
+        title: 'Como manter uma conversa sabendo poucos sinais?',
+        description: 'Descubra como participar de pequenas conversas em Libras com o repertório que você já tem: trocar informações, pedir esclarecimentos e praticar com exemplos.',
+        icon: '💬',
+    },
+    {
+        slug: 'libras-nao-e-portugues-sinalizado',
+        filename: 'Libras não é português sinalizado',
+        title: 'Libras não é português sinalizado',
+        description: 'Entenda as diferenças entre Libras e português sinalizado, o papel da gramática, das expressões não manuais e do espaço, e como estudar mensagens completas.',
+        icon: '🧩',
+    },
+    {
         slug: 'estrategias-para-aprender-libras',
         filename: 'Estratégias para Aprender Libras',
         legacyNames: ['Estratégias para Aprender Libras'],
